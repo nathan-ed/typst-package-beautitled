@@ -214,6 +214,8 @@
 
   // TOC styling
   toc-title: "Table of Contents",  // Default TOC title
+  lof-title: auto,  // beautitled-figures title; auto = "List of Figures" in the text language
+  lot-title: auto,  // beautitled-tables title; auto = "List of Tables" in the text language
   toc-style: none,  // none = use same as style, or specify different style name
   toc-indent: 1em,
   toc-part-size: 14pt,
@@ -269,6 +271,8 @@
   chapter-pagebreak: none,
   part-fullpage: none,
   toc-title: none,
+  lof-title: none,
+  lot-title: none,
   toc-style: none,
   toc-indent: none,
   toc-part-size: none,
@@ -332,6 +336,8 @@
     if chapter-pagebreak != none { new.chapter-pagebreak = chapter-pagebreak }
     if part-fullpage != none { new.part-fullpage = part-fullpage }
     if toc-title != none { new.toc-title = toc-title }
+    if lof-title != none { new.lof-title = lof-title }
+    if lot-title != none { new.lot-title = lot-title }
     if toc-style != none { new.toc-style = toc-style }
     if toc-indent != none { new.toc-indent = toc-indent }
     if toc-part-size != none { new.toc-part-size = toc-part-size }
@@ -922,9 +928,9 @@
             gutter: 0.9em,
             align: (left + bottom, right + bottom),
             text(size: cfg.toc-part-size, weight: "medium", fill: primary, tracking: 0.06em)[
-              #link(it.element.location())[#smallcaps[#it.element.body]]
+              #link(it.location)[#smallcaps[#it.body]]
             ],
-            text(size: cfg.toc-part-size, weight: "light", fill: accent)[#it.page()],
+            text(size: cfg.toc-part-size, weight: "light", fill: accent)[#it.page],
           )
           #v(0.3em)
           #line(length: 100%, stroke: 0.65pt + primary)
@@ -937,9 +943,9 @@
             gutter: 0.9em,
             align: (left + bottom, right + bottom),
             text(size: cfg.toc-chapter-size, weight: "medium", fill: primary)[
-              #link(it.element.location())[#it.element.body]
+              #link(it.location)[#it.body]
             ],
-            text(size: cfg.toc-chapter-size + 1pt, weight: "light", fill: accent)[#it.page()],
+            text(size: cfg.toc-chapter-size + 1pt, weight: "light", fill: accent)[#it.page],
           )
           #v(0.26em)
           #line(length: 100%, stroke: 0.4pt + secondary.lighten(34%))
@@ -952,17 +958,17 @@
             gutter: 0.9em,
             align: (left + horizon, right + horizon),
             text(size: cfg.toc-section-size, fill: primary)[
-              #link(it.element.location())[#it.element.body]
+              #link(it.location)[#it.body]
             ],
-            text(size: cfg.toc-section-size, fill: secondary)[#it.page()],
+            text(size: cfg.toc-section-size, fill: secondary)[#it.page],
           )
         ]
       },
       subsection: it => {
         block(above: 0.1em, below: 0.12em, inset: (left: cfg.toc-indent * 2))[
           #text(size: cfg.toc-subsection-size, style: "italic", fill: secondary)[
-            #link(it.element.location())[#it.element.body]
-            #h(1fr)#it.page()
+            #link(it.location)[#it.body]
+            #h(1fr)#it.page
           ]
         ]
       },
@@ -1007,9 +1013,9 @@
             align: (right + horizon, left + horizon, right + horizon),
             line(length: 100%, stroke: 1.35pt + accent),
             text(size: cfg.toc-part-size, weight: "semibold", fill: primary)[
-              #link(it.element.location())[#it.element.body]
+              #link(it.location)[#it.body]
             ],
-            text(size: cfg.toc-part-size, fill: accent)[#it.page()],
+            text(size: cfg.toc-part-size, fill: accent)[#it.page],
           )
         ]
       },
@@ -1021,9 +1027,9 @@
             align: (right + horizon, left + horizon, right + horizon),
             line(length: 100%, stroke: 1.35pt + accent),
             text(size: cfg.toc-chapter-size, weight: "semibold", fill: primary)[
-              #link(it.element.location())[#it.element.body]
+              #link(it.location)[#it.body]
             ],
-            text(size: cfg.toc-chapter-size, fill: secondary)[#it.page()],
+            text(size: cfg.toc-chapter-size, fill: secondary)[#it.page],
           )
           #v(0.28em)
           #grid(
@@ -1042,9 +1048,9 @@
             align: (right + horizon, left + horizon, right + horizon),
             [],
             text(size: cfg.toc-section-size, fill: primary)[
-              #link(it.element.location())[#it.element.body]
+              #link(it.location)[#it.body]
             ],
-            text(size: cfg.toc-section-size, fill: secondary)[#it.page()],
+            text(size: cfg.toc-section-size, fill: secondary)[#it.page],
           )
         ]
       },
@@ -1056,9 +1062,9 @@
             align: (right + horizon, left + horizon, right + horizon),
             [],
             text(size: cfg.toc-subsection-size, fill: secondary)[
-              #h(cfg.toc-indent)#link(it.element.location())[#it.element.body]
+              #h(cfg.toc-indent)#link(it.location)[#it.body]
             ],
-            text(size: cfg.toc-subsection-size, fill: secondary)[#it.page()],
+            text(size: cfg.toc-subsection-size, fill: secondary)[#it.page],
           )
         ]
       },
@@ -1099,9 +1105,9 @@
             gutter: 0.8em,
             align: (left + horizon, center + horizon),
             text(size: cfg.toc-part-size, weight: "semibold", fill: primary)[
-              #link(it.element.location())[#it.element.body]
+              #link(it.location)[#it.body]
             ],
-            text(size: cfg.toc-part-size, weight: "medium", fill: accent)[#it.page()],
+            text(size: cfg.toc-part-size, weight: "medium", fill: accent)[#it.page],
           )
         ]
       },
@@ -1117,7 +1123,7 @@
             gutter: 0.8em,
             align: (left + horizon, center + horizon),
             text(size: cfg.toc-chapter-size, weight: "semibold", fill: primary)[
-              #link(it.element.location())[#it.element.body]
+              #link(it.location)[#it.body]
             ],
             box(
               width: 2.15em,
@@ -1125,7 +1131,7 @@
               radius: 999pt,
               stroke: 0.7pt + accent,
               align(center + horizon)[
-                #text(size: cfg.toc-section-size, weight: "medium", fill: accent)[#it.page()]
+                #text(size: cfg.toc-section-size, weight: "medium", fill: accent)[#it.page]
               ],
             ),
           )
@@ -1143,9 +1149,9 @@
             gutter: 0.8em,
             align: (left + horizon, center + horizon),
             text(size: cfg.toc-section-size, fill: primary)[
-              #link(it.element.location())[#it.element.body]
+              #link(it.location)[#it.body]
             ],
-            text(size: cfg.toc-section-size, fill: secondary)[#it.page()],
+            text(size: cfg.toc-section-size, fill: secondary)[#it.page],
           )
         ]
       },
@@ -1161,9 +1167,9 @@
             gutter: 0.8em,
             align: (left + horizon, center + horizon),
             text(size: cfg.toc-subsection-size, fill: secondary)[
-              #link(it.element.location())[#it.element.body]
+              #link(it.location)[#it.body]
             ],
-            text(size: cfg.toc-subsection-size, fill: secondary)[#it.page()],
+            text(size: cfg.toc-subsection-size, fill: secondary)[#it.page],
           )
         ]
       },
@@ -1178,27 +1184,27 @@
       chapter: it => {
         block(above: 0.6em, stroke: (left: 2pt + cfg.accent-color), inset: (left: 0.5em))[
           #text(size: cfg.toc-chapter-size, weight: "black", fill: primary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
         ]
       },
       section: it => {
         block(inset: (left: cfg.toc-indent))[
           #text(size: cfg.toc-section-size, weight: "bold", fill: primary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
         ]
       },
       subsection: it => {
         block(inset: (left: cfg.toc-indent * 2))[
           #text(size: cfg.toc-subsection-size, weight: "bold", fill: secondary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
         ]
       },
@@ -1213,9 +1219,9 @@
       chapter: it => {
         block(above: 0.5em, below: 0.2em)[
           #text(size: cfg.toc-chapter-size, weight: "black", fill: primary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
           #line(length: 100%, stroke: 0.5pt + secondary)
         ]
@@ -1223,18 +1229,18 @@
       section: it => {
         block(inset: (left: cfg.toc-indent))[
           #text(size: cfg.toc-section-size, weight: "bold", fill: primary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
         ]
       },
       subsection: it => {
         block(inset: (left: cfg.toc-indent * 2))[
           #text(size: cfg.toc-subsection-size, fill: secondary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
         ]
       },
@@ -1252,27 +1258,27 @@
           #box(width: 3pt, height: 0.9em, fill: accent)
           #h(0.4em)
           #text(size: cfg.toc-chapter-size, weight: "bold", fill: primary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
         ]
       },
       section: it => {
         block(inset: (left: cfg.toc-indent))[
           #text(size: cfg.toc-section-size, fill: primary)[
-            #text(fill: accent)[▸] #link(it.element.location())[#it.element.body]
+            #text(fill: accent)[▸] #link(it.location)[#it.body]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
         ]
       },
       subsection: it => {
         block(inset: (left: cfg.toc-indent * 2))[
           #text(size: cfg.toc-subsection-size, fill: secondary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
         ]
       },
@@ -1287,27 +1293,27 @@
       chapter: it => {
         block(above: 0.5em)[
           #text(size: cfg.toc-chapter-size, weight: "bold", fill: primary, tracking: 0.05em)[
-            #link(it.element.location())[#smallcaps[#it.element.body]]
+            #link(it.location)[#smallcaps[#it.body]]
             #box(width: 1fr, repeat[#h(0.3em)·])
-            #it.page()
+            #it.page
           ]
         ]
       },
       section: it => {
         block(inset: (left: cfg.toc-indent))[
           #text(size: cfg.toc-section-size, fill: primary, style: "italic")[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, repeat[#h(0.3em)·])
-            #it.page()
+            #it.page
           ]
         ]
       },
       subsection: it => {
         block(inset: (left: cfg.toc-indent * 2))[
           #text(size: cfg.toc-subsection-size, fill: secondary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, repeat[#h(0.3em)·])
-            #it.page()
+            #it.page
           ]
         ]
       },
@@ -1323,27 +1329,27 @@
       chapter: it => {
         block(above: 0.5em, stroke: (left: 3pt + accent), inset: (left: 0.6em))[
           #text(size: cfg.toc-chapter-size, weight: "black", fill: primary)[
-            #link(it.element.location())[#upper(it.element.body)]
+            #link(it.location)[#upper(it.body)]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
         ]
       },
       section: it => {
         block(inset: (left: cfg.toc-indent))[
           #text(size: cfg.toc-section-size, weight: "bold", fill: primary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
         ]
       },
       subsection: it => {
         block(inset: (left: cfg.toc-indent * 2))[
           #text(size: cfg.toc-subsection-size, fill: secondary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
         ]
       },
@@ -1358,27 +1364,27 @@
       chapter: it => {
         block(above: 0.4em)[
           #text(size: cfg.toc-chapter-size, weight: "regular", fill: primary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #h(1fr)
-            #it.page()
+            #it.page
           ]
         ]
       },
       section: it => {
         block(inset: (left: cfg.toc-indent))[
           #text(size: cfg.toc-section-size, fill: primary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #h(1fr)
-            #it.page()
+            #it.page
           ]
         ]
       },
       subsection: it => {
         block(inset: (left: cfg.toc-indent * 2))[
           #text(size: cfg.toc-subsection-size, fill: secondary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #h(1fr)
-            #it.page()
+            #it.page
           ]
         ]
       },
@@ -1393,27 +1399,27 @@
       chapter: it => {
         block(above: 0.6em, below: 0.3em)[
           #text(size: cfg.toc-chapter-size, weight: "bold", fill: primary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
         ]
       },
       section: it => {
         block(inset: (left: cfg.toc-indent))[
           #text(size: cfg.toc-section-size, fill: primary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
         ]
       },
       subsection: it => {
         block(inset: (left: cfg.toc-indent * 2))[
           #text(size: cfg.toc-subsection-size, fill: secondary, style: "italic")[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
         ]
       },
@@ -1428,27 +1434,27 @@
       chapter: it => {
         block(above: 0.4em)[
           #text(size: cfg.toc-chapter-size, fill: primary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
         ]
       },
       section: it => {
         block(above: 0.4em)[
           #text(size: cfg.toc-section-size, fill: primary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
         ]
       },
       subsection: it => {
         block(above: 0.3em, inset: (left: cfg.toc-indent))[
           #text(size: cfg.toc-subsection-size, fill: secondary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
         ]
       },
@@ -1467,9 +1473,9 @@
       block(above: 0.9em, below: 0.35em)[
         #align(center)[
           #text(size: cfg.toc-part-size, weight: "bold", fill: primary)[
-            #link(it.element.location())[#it.element.body]
+            #link(it.location)[#it.body]
             #box(width: 1fr, cfg.toc-fill)
-            #it.page()
+            #it.page
           ]
           #line(length: 100%, stroke: 0.6pt + accent)
         ]
@@ -1501,6 +1507,40 @@
   _toc-with-part(renderer, cfg)
 }
 
+// An outline entry as the TOC renderers read it: the text shown, where it
+// links to, and its page number. For a heading the text is its body (the
+// number is already part of it); for a figure, its supplement, number and
+// caption, since the figure's own body is the image or the table itself.
+#let _toc-entry(it, separator: [ -- ]) = {
+  let el = it.element
+  let body = if el.func() == figure {
+    let caption = if el.caption == none { none } else { el.caption.body }
+    let prefix = it.prefix()
+    if prefix == none { caption }
+    else if caption == none { prefix }
+    else { [#prefix#separator#caption] }
+  } else {
+    el.body
+  }
+  (body: body, location: el.location(), page: it.page(), level: it.level)
+}
+
+// The title of a TOC-like list in the style of `toc-renderer`.
+#let _toc-title(toc-renderer, cfg, title, alignment) = {
+  if "title" in toc-renderer {
+    (toc-renderer.title)(title, alignment)
+  } else {
+    align(alignment)[
+      #text(size: cfg.chapter-size, weight: "bold", fill: cfg.primary-color)[#title]
+    ]
+    v(1em)
+  }
+}
+
+#let _toc-style-name(style, cfg) = {
+  if style != none { style } else if cfg.toc-style != none { cfg.toc-style } else { cfg.style }
+}
+
 /// Styled table of contents
 #let beautitled-toc(
   title: auto,  // auto = use config toc-title, none = no title, or custom string
@@ -1510,48 +1550,36 @@
 ) = context {
   let cfg = beautitled-config.get()
   let actual-title = if title == auto { cfg.toc-title } else { title }
-  let toc-style-name = if style != none { style } else if cfg.toc-style != none { cfg.toc-style } else { cfg.style }
-  let primary = cfg.primary-color
-  let secondary = cfg.secondary-color
-  let accent = cfg.accent-color
-  let toc-renderer = get-toc-style(toc-style-name, cfg)
+  let toc-renderer = get-toc-style(_toc-style-name(style, cfg), cfg)
   let has-parts = cfg.enable-parts or part-counter.final().first() > 0
 
   // Title (only if provided)
-  if actual-title != none {
-    if "title" in toc-renderer {
-      (toc-renderer.title)(actual-title, title-align)
-    } else {
-      align(title-align)[
-        #text(size: cfg.chapter-size, weight: "bold", fill: primary)[#actual-title]
-      ]
-      v(1em)
-    }
-  }
+  if actual-title != none { _toc-title(toc-renderer, cfg, actual-title, title-align) }
 
   // Custom outline rendering based on style.
   // Typst 0.14 does not reliably match outline.entry.where(level: ...),
   // so branch on the entry level inside a single show rule.
   show outline.entry: it => {
+    let e = _toc-entry(it)
     if has-parts {
       if it.level == 1 {
-        (toc-renderer.part)(it)
+        (toc-renderer.part)(e)
       } else if it.level == 2 {
-        block(inset: (left: cfg.toc-indent))[#(toc-renderer.chapter)(it)]
+        block(inset: (left: cfg.toc-indent))[#(toc-renderer.chapter)(e)]
       } else if it.level == 3 {
-        block(inset: (left: cfg.toc-indent))[#(toc-renderer.section)(it)]
+        block(inset: (left: cfg.toc-indent))[#(toc-renderer.section)(e)]
       } else if it.level == 4 {
-        block(inset: (left: cfg.toc-indent))[#(toc-renderer.subsection)(it)]
+        block(inset: (left: cfg.toc-indent))[#(toc-renderer.subsection)(e)]
       } else {
         it
       }
     } else {
       if it.level == 1 {
-        (toc-renderer.chapter)(it)
+        (toc-renderer.chapter)(e)
       } else if it.level == 2 {
-        (toc-renderer.section)(it)
+        (toc-renderer.section)(e)
       } else if it.level == 3 {
-        (toc-renderer.subsection)(it)
+        (toc-renderer.subsection)(e)
       } else {
         it
       }
@@ -1570,6 +1598,63 @@
     toc-body
   }
 }
+
+// Default title of a list of figures of `kind`, in the text language.
+#let _figures-title(kind, cfg) = {
+  let key = if kind == image { "lof-title" } else if kind == table { "lot-title" } else { none }
+  if key == none { return none }
+  let configured = cfg.at(key, default: auto)
+  if configured != auto { return configured }
+  let titles = (
+    en: ("List of Figures", "List of Tables"),
+    fr: ("Table des figures", "Liste des tableaux"),
+    de: ("Abbildungsverzeichnis", "Tabellenverzeichnis"),
+    it: ("Elenco delle figure", "Elenco delle tabelle"),
+    es: ("Índice de figuras", "Índice de tablas"),
+  )
+  let pair = titles.at(text.lang, default: titles.en)
+  if kind == image { pair.at(0) } else { pair.at(1) }
+}
+
+/// Styled list of figures (or of tables, listings, any figure kind), in the
+/// look of the table of contents: same title treatment, one entry per figure
+/// with its number, caption and page.
+///
+/// - kind: figure kind to list (image, table, raw, or a custom kind)
+/// - target: what to list instead, as for outline() (e.g. a selector
+///   matching several kinds); auto = figure.where(kind: kind)
+/// - title: auto = lof-title / lot-title (default "List of Figures" / "List
+///   of Tables", in the text language), none = no title, or any content
+/// - level: which TOC level the entries look like: "chapter", "section"
+///   (default) or "subsection"
+/// - separator: between the figure number and its caption
+#let beautitled-figures(
+  kind: image,
+  target: auto,
+  title: auto,
+  style: none,
+  title-align: center,
+  level: "section",
+  separator: [ -- ],
+) = context {
+  assert(level in ("chapter", "section", "subsection"),
+    message: "beautitled-figures: level must be \"chapter\", \"section\" or \"subsection\", got " + repr(level))
+  let cfg = beautitled-config.get()
+  let actual-title = if title == auto { _figures-title(kind, cfg) } else { title }
+  let toc-renderer = get-toc-style(_toc-style-name(style, cfg), cfg)
+
+  if actual-title != none { _toc-title(toc-renderer, cfg, actual-title, title-align) }
+
+  show outline.entry: it => (toc-renderer.at(level))(_toc-entry(it, separator: separator))
+  let body = outline(
+    title: none,
+    target: if target == auto { figure.where(kind: kind) } else { target },
+  )
+  if "body" in toc-renderer { (toc-renderer.body)(body) } else { body }
+}
+
+/// Styled list of tables: beautitled-figures(kind: table).
+#let beautitled-tables = beautitled-figures.with(kind: table)
 
 // ============================================================================
 // Running Header
@@ -1610,6 +1695,19 @@
   // counter state as separate positional arguments (one per active level). We must only
   // decrement the component that matches the heading's level.
   show ref: beautitled-show-ref
+  // A native #outline(...) (a list of figures, of tables, a plain table of
+  // contents) brings its own title as a level-1 heading. Without this rule it
+  // went through the interception below and became a numbered chapter: it
+  // showed up in the table of contents and shifted every chapter number.
+  // It is drawn as a TOC title instead, in the TOC style.
+  show outline: it => {
+    show heading: h => context {
+      let cfg = beautitled-config.get()
+      let toc-renderer = get-toc-style(_toc-style-name(none, cfg), cfg)
+      _toc-title(toc-renderer, cfg, h.body, center)
+    }
+    it
+  }
   show heading.where(level: 1): it => {
     if it.has("label") and str(it.label) == "_btl-internal" { [] }
     else {

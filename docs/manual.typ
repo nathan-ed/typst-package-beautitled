@@ -390,6 +390,46 @@ beautitled provides a styled table of contents that matches your heading style.
   [`title-align`], [`center`], [Title alignment: `center`, `left`, or `right`],
 )
 
+== Lists of Figures and Tables
+
+`beautitled-figures` lists the figures of the document in the look of the table
+of contents: the same title treatment, one entry per figure with its number,
+caption and page. `beautitled-tables` does the same for tables.
+
+```typst
+#beautitled-toc()
+#beautitled-figures()   // "List of Figures" ("Table des figures" in French)
+#beautitled-tables()    // "List of Tables" ("Liste des tableaux")
+
+// Listings, or any custom figure kind, with an explicit title
+#beautitled-figures(kind: raw, title: [Listings])
+
+// Several kinds in one list, entries in the chapter look of the "classic" TOC
+#beautitled-figures(
+  target: figure.where(kind: image).or(figure.where(kind: table)),
+  title: [Illustrations], style: "classic", level: "chapter",
+)
+```
+
+#table(
+  columns: (auto, auto, 1fr),
+  inset: 8pt,
+  stroke: 0.4pt + gray,
+  fill: (col, row) => if row == 0 { luma(230) } else { none },
+  [*Parameter*], [*Default*], [*Description*],
+  [`kind`], [`image`], [Figure kind to list: `image`, `table`, `raw` or a custom kind],
+  [`target`], [`auto`], [A selector instead of `kind`, as for `outline` (`auto` = `figure.where(kind: kind)`)],
+  [`title`], [`auto`], [`auto` = `lof-title` / `lot-title` from the setup (default: "List of Figures" / "List of Tables" in the text language: en, fr, de, it, es); `none` = no title. Other kinds have no default title],
+  [`style`], [`none`], [TOC style to borrow (none = `toc-style`, else the heading style)],
+  [`title-align`], [`center`], [Title alignment],
+  [`level`], [`"section"`], [Which TOC level the entries look like: `"chapter"`, `"section"` or `"subsection"`],
+  [`separator`], [`[ -- ]`], [Between the figure number and its caption],
+)
+
+A native `#outline(...)` works too under `beautitled-init`: its title is set as
+a TOC title in the current style, and it is no longer turned into a numbered
+chapter.
+
 == Simple Style with Sections Only
 
 For a clean, flat TOC showing only sections (no chapters):

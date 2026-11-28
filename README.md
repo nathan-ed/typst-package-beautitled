@@ -259,6 +259,8 @@ The original 19 style names and renderers are retained for output compatibility.
 
   // Table of Contents
   toc-style: none,              // Different style for TOC (none = same as headings)
+  lof-title: auto,              // beautitled-figures title (auto = "List of Figures", localized)
+  lot-title: auto,              // beautitled-tables title (auto = "List of Tables", localized)
   toc-indent: 1em,
   toc-part-size: 14pt,
   toc-fill: repeat[.],
@@ -317,6 +319,28 @@ The new TOC systems deliberately solve different reading problems: `folio`
 uses a fixed page-number column, `terrace` replaces leaders with a strict grid,
 and `anchor` visually binds every chapter to its sections.
 
+### Lists of Figures and Tables
+
+*Unreleased: available from the next version.* `beautitled-figures` lists the
+figures in the look of the table of contents (same title, one entry per figure
+with its number, caption and page); `beautitled-tables` does the same for tables.
+
+```typst
+#beautitled-figures()   // "List of Figures" ("Table des figures" in French)
+#beautitled-tables()    // "List of Tables" ("Liste des tableaux")
+#beautitled-figures(kind: raw, title: [Listings])   // any figure kind
+#beautitled-figures(target: figure.where(kind: image).or(figure.where(kind: table)),
+  title: [Illustrations], style: "classic", level: "chapter")
+```
+
+`level` picks the TOC level the entries look like (`"chapter"`, `"section"` by
+default, `"subsection"`), `separator` goes between number and caption
+(`[ -- ]`). The default titles come from `lof-title` / `lot-title` in
+`beautitled-setup` (`auto` = in the text language: en, fr, de, it, es).
+
+A native `#outline(...)` works too under `beautitled-init`: its title is drawn
+as a TOC title in the current style instead of becoming a numbered chapter.
+
 ### Mix Heading and TOC Styles
 
 ```typst
@@ -361,6 +385,14 @@ and `anchor` visually binds every chapter to its sections.
 ```
 
 ## Changelog
+
+### [Unreleased]
+
+#### Added
+- **Lists of figures and tables in the TOC style** ([#7](https://github.com/nathan-ed/typst-package-beautitled/issues/7)): `beautitled-figures(kind: image)` and `beautitled-tables()`, for any figure kind or selector (`target:`), with the title and entry look of the chosen TOC style. Default titles `lof-title` / `lot-title` follow the text language.
+
+#### Fixed
+- **A native `#outline(...)` became a numbered chapter under `beautitled-init`** ([#7](https://github.com/nathan-ed/typst-package-beautitled/issues/7)). Its title is a level-1 heading, which the interception turned into "Chapter 1: Contents": it appeared in the table of contents and shifted every chapter number. It is now drawn as a TOC title in the current style, and counts as nothing.
 
 ### [0.3.1] - 2026-09-15
 
