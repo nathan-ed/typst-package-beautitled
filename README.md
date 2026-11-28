@@ -1,6 +1,6 @@
 # beautitled
 
-[![beautitled on Typst Universe](https://img.shields.io/badge/Typst_Universe-v._0.3.1-239dad?labelColor=eee)](https://typst.app/universe/package/beautitled)
+[![beautitled on Typst Universe](https://img.shields.io/badge/Typst_Universe-v._0.3.2-239dad?labelColor=eee)](https://typst.app/universe/package/beautitled)
 [![Full package manual as PDF](https://img.shields.io/badge/Manual-pdf-333333?labelColor=eee)](https://github.com/nathan-ed/typst-package-beautitled/blob/29d3dffc936896cb5c55c7c03325c133bfe28ce3/docs/manual.pdf)
 [![Distributed under the MIT license](https://img.shields.io/badge/License-MIT-333333?labelColor=eee)](LICENSE)
 
@@ -13,6 +13,7 @@ Sleek, print-friendly heading styles for chapters, sections, parts, and tables o
 - **Print-friendly** - All styles use minimal ink (no heavy backgrounds)
 - **Fully configurable** - Colors, sizes, spacing, and numbering
 - **Styled Table of Contents** - Each style has a matching TOC design
+- **Lists of figures and tables** - `beautitled-figures` / `beautitled-tables` in the same TOC look; a native `#outline(...)` works too
 - **Optional parts** - LaTeX-like parts above chapters
 - **Page breaks** - Optional automatic page breaks before chapters
 - **Multilingual** - Customizable prefixes for any language
@@ -22,7 +23,7 @@ Sleek, print-friendly heading styles for chapters, sections, parts, and tables o
 ## Quick Start
 
 ```typst
-#import "@preview/beautitled:0.3.1": *
+#import "@preview/beautitled:0.3.2": *
 
 #beautitled-setup(style: "anchor")
 #show: beautitled-init
@@ -321,7 +322,7 @@ and `anchor` visually binds every chapter to its sections.
 
 ### Lists of Figures and Tables
 
-*Unreleased: available from the next version.* `beautitled-figures` lists the
+`beautitled-figures` lists the
 figures in the look of the table of contents (same title, one entry per figure
 with its number, caption and page); `beautitled-tables` does the same for tables.
 
@@ -386,7 +387,7 @@ as a TOC title in the current style instead of becoming a numbered chapter.
 
 ## Changelog
 
-### [Unreleased]
+### [0.3.2] - 2026-11-28
 
 #### Added
 - **Lists of figures and tables in the TOC style** ([#7](https://github.com/nathan-ed/typst-package-beautitled/issues/7)): `beautitled-figures(kind: image)` and `beautitled-tables()`, for any figure kind or selector (`target:`), with the title and entry look of the chosen TOC style. Default titles `lof-title` / `lot-title` follow the text language.
