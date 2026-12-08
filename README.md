@@ -1,6 +1,6 @@
 # beautitled
 
-[![beautitled on Typst Universe](https://img.shields.io/badge/Typst_Universe-v._0.3.2-239dad?labelColor=eee)](https://typst.app/universe/package/beautitled)
+[![beautitled on Typst Universe](https://img.shields.io/badge/Typst_Universe-v._0.4.0-239dad?labelColor=eee)](https://typst.app/universe/package/beautitled)
 [![Full package manual as PDF](https://img.shields.io/badge/Manual-pdf-333333?labelColor=eee)](https://github.com/nathan-ed/typst-package-beautitled/blob/d52dd7ae0105145c3edc83923e9a07f00c67eddf/docs/manual.pdf)
 [![Distributed under the MIT license](https://img.shields.io/badge/License-MIT-333333?labelColor=eee)](LICENSE)
 
@@ -23,7 +23,7 @@ Sleek, print-friendly heading styles for chapters, sections, parts, and tables o
 ## Quick Start
 
 ```typst
-#import "@preview/beautitled:0.3.2": *
+#import "@preview/beautitled:0.4.0": *
 
 #beautitled-setup(style: "anchor")
 #show: beautitled-init
@@ -240,6 +240,7 @@ The original 19 style names and renderers are retained for output compatibility.
   show-section-number: true,
   show-subsection-number: true,
   show-chapter-in-section: true,
+  ref-numbering: "heading",     // references print the number as the heading shows it; "full": 3.4, 3.4.1
   part-numbering: auto,         // auto keeps the style default; or use "I", "A", ...
   chapter-numbering: auto,
   section-numbering: auto,      // e.g. "1.1"
@@ -253,10 +254,17 @@ The original 19 style names and renderers are retained for output compatibility.
   subsection-prefix: "Sous-section",
   subsubsection-prefix: "Paragraphe",
 
+  // Spacing (part-, chapter-, section-, subsection-, subsubsection-)
+  section-above: 1em,
+  section-below: 0.5em,
+  subsubsection-above: auto,    // auto = same as subsection-above
+  section-number-gap: auto,     // number to title; auto = the style's own
+
   // Page breaks
   part-fullpage: true,          // LaTeX-style: part gets its own centred page
   part-pagebreak: true,         // (inline mode) break before parts after the first
   chapter-pagebreak: false,
+  chapter-reset-per-part: true, // false: chapters keep counting across parts (1, 2 | 3, 4)
 
   // Table of Contents
   toc-style: none,              // Different style for TOC (none = same as headings)
@@ -264,7 +272,11 @@ The original 19 style names and renderers are retained for output compatibility.
   lot-title: auto,              // beautitled-tables title (auto = "List of Tables", localized)
   toc-indent: 1em,
   toc-part-size: 14pt,
-  toc-fill: repeat[.],
+  toc-fill: repeat[.],           // none: no leader between title and page
+  toc-part-above: auto,          // space before each part entry (auto = the TOC style's own)
+  toc-chapter-above: auto,
+  toc-section-above: auto,
+  toc-subsection-above: auto,
 )
 ```
 
@@ -386,6 +398,20 @@ as a TOC title in the current style instead of becoming a numbered chapter.
 ```
 
 ## Changelog
+
+### [0.4.0] - 2026-12-08
+
+#### Added
+- `chapter-reset-per-part: false`: chapters keep counting across parts, so a textbook in three parts has no three "Chapitre 1".
+- Spacing: `subsubsection-above` / `subsubsection-below` (paragraphs had to share the subsection spacing); `<level>-number-gap` for the space between a heading number and its title, from `part-number-gap` to `subsubsection-number-gap`, in every style; `toc-<level>-above` for the space before each table-of-contents entry, in every TOC style. `auto` keeps the style's own spacing: a document that sets none of them renders identically.
+- `ref-numbering: "full"`: hierarchical numbers in references ("Section 3.4", "Sous-section 3.4.1") whatever the style shows.
+
+#### Changed
+- **References print the number the heading shows**, in its style: a section displayed "4." is referenced as "Section 4", no longer "Section 3.4"; "Chapitre III" in the roman-numeral styles; "Section 3.4" where the style itself shows the chapter (`academic`, `educational`, `technical`). The previous default mixed both forms ("Section 3.4" but "Sous-section 4.1"). `ref-numbering: "full"` gives hierarchical numbers everywhere. Each style declares its number forms once (`numbers` key), used by its headings and by `beautitled-ref` alike.
+
+#### Fixed
+- `toc-fill: none` was ignored by `beautitled-setup`; it now removes the leader.
+- The part line of the table of contents no longer carries the dotted leader in the TOC styles that have no part renderer of their own (`simple`, `classic`, ...).
 
 ### [0.3.2] - 2026-11-28
 

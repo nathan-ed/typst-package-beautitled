@@ -4,9 +4,18 @@
 // PRINT-FRIENDLY: thin borders, no fills
 // ============================================================================
 
-#import "../typography.typ": part-number, chapter-number, section-number, subsection-number, subsubsection-number
+#import "../typography.typ": number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number
+
+// Bare numbers as this style prints them (see _default-numbers in lib.typ).
+// The renderers below and beautitled-ref both use them.
+#let _numbers = (
+  section: (ch, sec) => [#if ch > 0 [#ch.]#sec],
+  subsection: (ch, sec, sub) => [#if ch > 0 [#ch.]#str(sec)#"\u{2060}.\u{2060}"#str(sub)],
+)
 
 #let style-technical = (
+  numbers: _numbers,
+
   part: (title, num, cfg, show-num) => {
     let primary = cfg.primary-color
     let secondary = cfg.secondary-color
@@ -43,12 +52,13 @@
 
     grid(
       columns: (auto, 1fr),
-      gutter: 0.6em,
+      column-gutter: number-gap(cfg, "section", 0.6em),
+      row-gutter: 0.6em,
       align: horizon,
       [
         #if show-num [
           #box(stroke: 0.8pt + primary, inset: (x: 0.4em, y: 0.2em))[
-            #text(size: 10pt, weight: "bold", fill: primary)[#section-number(ch-num, sec-num, cfg, fallback: [#if ch-num > 0 [#ch-num.]#sec-num])]
+            #text(size: 10pt, weight: "bold", fill: primary)[#section-number(ch-num, sec-num, cfg, fallback: (_numbers.section)(ch-num, sec-num))]
           ]
         ]
       ],
@@ -64,8 +74,8 @@
 
     text(size: cfg.subsection-size, weight: "bold", fill: primary)[
       #if show-num [
-        #text(size: 9pt, fill: secondary)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#if ch-num > 0 [#ch-num.]#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)])]
-        #h(0.5em)
+        #text(size: 9pt, fill: secondary)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: (_numbers.subsection)(ch-num, sec-num, subsec-num))]
+        #h(number-gap(cfg, "subsection", 0.5em))
       ]
       #title
     ]
@@ -77,7 +87,7 @@
 
     pad(left: 0.8em)[
       #text(size: cfg.subsubsection-size, weight: "semibold", fill: primary)[
-        #if show-num [#text(size: 9pt, fill: secondary)[#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])]#h(0.4em)]
+        #if show-num [#text(size: 9pt, fill: secondary)[#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])]#h(number-gap(cfg, "subsubsection", 0.4em))]
         #title
       ]
     ]

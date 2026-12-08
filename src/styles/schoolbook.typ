@@ -4,7 +4,7 @@
 // PRINT-FRIENDLY: simple lines, clear hierarchy
 // ============================================================================
 
-#import "../typography.typ": part-number, chapter-number, section-number, subsection-number, subsubsection-number
+#import "../typography.typ": number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number
 
 #let style-schoolbook = (
   part: (title, num, cfg, show-num) => {
@@ -14,9 +14,9 @@
     block(width: 100%, above: 0pt, below: 0pt, stroke: (bottom: 2pt + accent), inset: (bottom: 0.65em))[
       #if show-num [
         #text(size: 12pt, fill: accent, weight: "bold", tracking: 0.1em)[#upper(cfg.part-prefix) #part-number(num, cfg)]
-        #h(0.6em)
+        #h(number-gap(cfg, "part", 0.6em))
         #text(size: 12pt, fill: accent)[—]
-        #h(0.6em)
+        #h(number-gap(cfg, "part", 0.6em))
       ]
       #text(size: cfg.part-size, weight: "bold", fill: primary)[#title]
     ]
@@ -29,9 +29,9 @@
     block(width: 100%, above: 0pt, below: 0pt, stroke: (bottom: 1.5pt + accent), inset: (bottom: 0.5em))[
       #if show-num [
         #text(size: 12pt, fill: accent, weight: "bold")[#cfg.chapter-prefix #chapter-number(num, cfg)]
-        #h(0.5em)
+        #h(number-gap(cfg, "chapter", 0.5em))
         #text(size: 12pt, fill: accent)[—]
-        #h(0.5em)
+        #h(number-gap(cfg, "chapter", 0.5em))
       ]
       #text(size: cfg.chapter-size + 2pt, weight: "bold", fill: primary)[#title]
     ]
@@ -44,7 +44,8 @@
     block(width: 100%, above: 0pt, below: 0pt)[
       #grid(
         columns: (auto, 1fr),
-        gutter: 0.5em,
+        column-gutter: number-gap(cfg, "section", 0.5em),
+        row-gutter: 0.5em,
         align: horizon,
         [
           #if show-num [
@@ -64,7 +65,7 @@
     let accent = cfg.accent-color
 
     text(size: cfg.subsection-size, weight: "semibold", fill: primary)[
-      #if show-num [#text(fill: accent)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)])]#h(0.5em)]
+      #if show-num [#text(fill: accent)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)])]#h(number-gap(cfg, "subsection", 0.5em))]
       #title
     ]
   },
@@ -74,7 +75,7 @@
     let secondary = cfg.secondary-color
 
     text(size: cfg.subsubsection-size, weight: "medium", fill: primary)[
-      #if show-num [#text(fill: secondary)[#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])]#h(0.4em)]
+      #if show-num [#text(fill: secondary)[#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])]#h(number-gap(cfg, "subsubsection", 0.4em))]
       #title
     ]
   },

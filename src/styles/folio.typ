@@ -4,7 +4,7 @@
 // PRINT-FRIENDLY: type-led, with only two fine rules.
 // ============================================================================
 
-#import "../typography.typ": heading-face, part-number, chapter-number, section-number, subsection-number, subsubsection-number
+#import "../typography.typ": number-gap, heading-face, part-number, chapter-number, section-number, subsection-number, subsubsection-number
 
 #let style-folio = (
   part: (title, num, cfg, show-num) => {
@@ -93,7 +93,7 @@
           #text(size: 0.82em, fill: secondary)[
             #subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)])
           ]
-          #h(0.7em)
+          #h(number-gap(cfg, "subsection", 0.7em))
         ]
         #title
       ]
@@ -110,7 +110,7 @@
           #text(style: "normal", fill: secondary)[
             #subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])
           ]
-          #h(0.55em)
+          #h(number-gap(cfg, "subsubsection", 0.55em))
         ]
         #title
       ]

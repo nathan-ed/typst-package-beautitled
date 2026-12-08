@@ -1,6 +1,6 @@
 // beautitled - User Manual
 // ============================================================================
-#import "@preview/beautitled:0.3.2": *
+#import "@preview/beautitled:0.4.0": *
 
 #set page(margin: 2.5cm)
 #set text(font: "Linux Libertine", size: 11pt)
@@ -53,13 +53,13 @@
 == Installation
 
 ```typst
-#import "@preview/beautitled:0.3.2": *
+#import "@preview/beautitled:0.4.0": *
 ```
 
 == Basic Usage
 
 ```typst
-#import "@preview/beautitled:0.3.2": *
+#import "@preview/beautitled:0.4.0": *
 
 #beautitled-setup(style: "anchor")
 #show: beautitled-init
@@ -167,6 +167,7 @@ All configuration is done through the `beautitled-setup` function. You can call 
   [`show-section-number`], [`true`], [Show section numbers],
   [`show-subsection-number`], [`true`], [Show subsection numbers],
   [`show-chapter-in-section`], [`true`], [Show chapter info in section labels (titled style)],
+  [`ref-numbering`], [`"heading"`], [References print the number as the style shows it; `"full"`: hierarchical, "Section 3.4"],
   [`part-numbering`], [`auto`], [Typst numbering pattern for parts, or `auto` for the style default],
   [`chapter-numbering`], [`auto`], [Typst numbering pattern for chapters, or `auto` for the style default],
   [`section-numbering`], [`auto`], [Typst numbering pattern for sections, or `auto` for the style default],
@@ -189,7 +190,15 @@ All configuration is done through the `beautitled-setup` function. You can call 
   [`section-below`], [`0.4em`], [Space below sections],
   [`subsection-above`], [`0.5em`], [Space above subsections],
   [`subsection-below`], [`0.3em`], [Space below subsections],
+  [`subsubsection-above`], [`auto`], [Space above paragraphs (`auto`: same as `subsection-above`)],
+  [`subsubsection-below`], [`auto`], [Space below paragraphs (`auto`: same as `subsection-below`)],
+  [`part-number-gap`], [`auto`], [Space between the part number and its title (`auto`: the style's own)],
+  [`chapter-number-gap`], [`auto`], [Same for chapters],
+  [`section-number-gap`], [`auto`], [Same for sections],
+  [`subsection-number-gap`], [`auto`], [Same for subsections],
+  [`subsubsection-number-gap`], [`auto`], [Same for paragraphs],
   [`part-fullpage`], [`true`], [Give each part its own vertically-centred page (LaTeX default)],
+  [`chapter-reset-per-part`], [`true`], [`false`: chapter numbers continue across parts],
   [`part-pagebreak`], [`true`], [Page break before parts after the first (inline mode only)],
   [`chapter-pagebreak`], [`false`], [Page break before chapters after the first],
   [`toc-part-size`], [`14pt`], [Font size for part entries in the table of contents],
@@ -475,8 +484,12 @@ These options can be set via `beautitled-setup`:
   [`toc-chapter-size`], [`14pt`], [Font size for chapters in TOC],
   [`toc-section-size`], [`11.5pt`], [Font size for sections in TOC],
   [`toc-subsection-size`], [`10pt`], [Font size for subsections in TOC],
-  [`toc-fill`], [`repeat[.]`], [Fill between title and page number],
+  [`toc-fill`], [`repeat[.]`], [Fill between title and page number (`none`: no leader)],
   [`toc-show-subsections`], [`true`], [Include subsections in TOC],
+  [`toc-part-above`], [`auto`], [Space before each part entry (`auto`: the TOC style's own)],
+  [`toc-chapter-above`], [`auto`], [Space before each chapter entry],
+  [`toc-section-above`], [`auto`], [Space before each section entry],
+  [`toc-subsection-above`], [`auto`], [Space before each subsection entry],
 )
 
 == Available TOC Styles (11)
@@ -582,19 +595,32 @@ direct `#section(label: <sec-overview>)[Overview]` produce the same reference.
 
 ```typst
 See #beautitled-ref(<ch-intro>)          // → "Chapitre 1"
-See #beautitled-ref(<sec-overview>)       // → "Section 1.1"
+See #beautitled-ref(<sec-overview>)       // → "Section 1"
 See #btl-ref(<ch-intro>)                  // short alias
 See #beautitled-ref(<ch-intro>, show-page: true)  // → "Chapitre 1 (p. 2)"
-See #beautitled-ref(<sec-overview>, short: true)  // → "1.1"
-See #beautitled-ref(<sec-overview>, supplement: [Sec.])  // → "Sec. 1.1"
+See #beautitled-ref(<sec-overview>, short: true)  // → "1"
+See #beautitled-ref(<sec-overview>, supplement: [Sec.])  // → "Sec. 1"
 ```
+
+A reference prints the number in the form the heading shows in the current
+style: "Section 1" in most styles, "Section 1.1" in `academic`, `educational`
+and `technical`, "Chapitre III" in `classic`, `scholarly`, `elegant` and
+`vintage`. The reader finds the number they were sent to. For hierarchical
+numbers in every style, the LaTeX way, set `ref-numbering: "full"`:
+
+```typst
+#beautitled-setup(ref-numbering: "full")
+See #beautitled-ref(<sec-overview>)  // → "Section 1.1"
+```
+
+`show-page: true` adds the page, which helps from another chapter.
 
 Under `beautitled-init`, Typst's own reference syntax works too and produces
 the same text:
 
 ```typst
-See @sec-overview        // → "Section 1.1"
-See @sec-overview[Sec.]  // → "Sec. 1.1"
+See @sec-overview        // → "Section 1"
+See @sec-overview[Sec.]  // → "Sec. 1"
 ```
 
 Documents that use only direct heading calls, without `beautitled-init`, can
@@ -666,7 +692,7 @@ beautitled includes several presets for common configurations. Presets are calle
 == Complete Example
 
 ```typst
-#import "@preview/beautitled:0.3.2": *
+#import "@preview/beautitled:0.4.0": *
 
 // 1. Choose a style
 #beautitled-setup(style: "scholarly")
@@ -790,7 +816,7 @@ The helper is exported from the package for cases where you want consistent
 colon spacing in your own content:
 
 ```typst
-#import "@preview/beautitled:0.3.2": colon-space
+#import "@preview/beautitled:0.4.0": colon-space
 
 Question#colon-space(): Why?
 ```

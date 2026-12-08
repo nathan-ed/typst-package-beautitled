@@ -5,7 +5,7 @@
 // PRINT-FRIENDLY: thin strokes only
 // ============================================================================
 
-#import "../typography.typ": colon-space, part-number, chapter-number, section-number, subsection-number, subsubsection-number
+#import "../typography.typ": number-gap, colon-space, part-number, chapter-number, section-number, subsection-number, subsubsection-number
 
 #let titled-chapter-info = state("titled-chapter-info", (num: none, title: none))
 
@@ -68,7 +68,7 @@
   subsection: (title, ch-num, sec-num, subsec-num, cfg, show-num) => {
     let primary = cfg.primary-color
     text(size: cfg.subsection-size, weight: "bold", fill: primary)[
-      #if show-num [#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)]) #h(0.5em)]
+      #if show-num [#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)]) #h(number-gap(cfg, "subsection", 0.5em))]
       #title
     ]
   },
@@ -76,7 +76,7 @@
   subsubsection: (title, ch-num, sec-num, subsec-num, subsubsec-num, cfg, show-num) => {
     let primary = cfg.primary-color
     text(size: cfg.subsubsection-size, weight: "semibold", fill: primary)[
-      #if show-num [#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)]) #h(0.4em)]
+      #if show-num [#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)]) #h(number-gap(cfg, "subsubsection", 0.4em))]
       #title
     ]
   },

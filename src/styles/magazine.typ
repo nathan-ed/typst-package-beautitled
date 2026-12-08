@@ -4,9 +4,17 @@
 // PRINT-FRIENDLY: outline numbers, no fills
 // ============================================================================
 
-#import "../typography.typ": part-number, chapter-number, section-number, subsection-number, subsubsection-number
+#import "../typography.typ": number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number
+
+// Bare numbers as this style prints them (see _default-numbers in lib.typ).
+// The renderers below and beautitled-ref both use them.
+#let _numbers = (
+  subsection: (ch, sec, sub) => [#sub],
+)
 
 #let style-magazine = (
+  numbers: _numbers,
+
   part: (title, num, cfg, show-num) => {
     let primary = cfg.primary-color
     let accent = cfg.accent-color
@@ -69,11 +77,12 @@
 
     grid(
       columns: (auto, 1fr),
-      gutter: 0.5em,
+      column-gutter: number-gap(cfg, "subsection", 0.5em),
+      row-gutter: 0.5em,
       align: (center + top, left + horizon),
       [
         #if show-num [
-          #text(size: 18pt, weight: "bold", fill: secondary)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#subsec-num])]
+          #text(size: 18pt, weight: "bold", fill: secondary)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: (_numbers.subsection)(ch-num, sec-num, subsec-num))]
         ] else [
           #text(size: 12pt, fill: cfg.accent-color)[■]
         ]
@@ -87,7 +96,7 @@
     let accent = cfg.accent-color
     text(size: cfg.subsubsection-size, fill: primary)[
       #text(weight: "bold", fill: accent)[▸]#h(0.2em)
-      #if show-num [#text(fill: cfg.secondary-color)[#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])]#h(0.3em)]
+      #if show-num [#text(fill: cfg.secondary-color)[#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])]#h(number-gap(cfg, "subsubsection", 0.3em))]
       #text(weight: "semibold")[#title]
     ]
   },

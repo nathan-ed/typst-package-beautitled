@@ -184,6 +184,7 @@
   show-section-number: true,
   show-subsection-number: true,
   show-chapter-in-section: true,  // Show "Ch. X : Title" in section labels (titled style)
+  ref-numbering: "heading",  // "heading" = the number as the style prints it; "full" = 3.4, 3.4.1
   part-numbering: auto,
   chapter-numbering: auto,
   section-numbering: auto,
@@ -206,11 +207,21 @@
   section-below: 0.5em,
   subsection-above: 0.8em,
   subsection-below: 0.4em,
+  subsubsection-above: auto,  // auto = same as subsection-above
+  subsubsection-below: auto,  // auto = same as subsection-below
+
+  // Space between a heading number and its title (auto = the style's own)
+  part-number-gap: auto,
+  chapter-number-gap: auto,
+  section-number-gap: auto,
+  subsection-number-gap: auto,
+  subsubsection-number-gap: auto,
 
   // Page breaks
   part-pagebreak: true,    // Automatic page break before parts (inline mode)
   chapter-pagebreak: false, // Automatic page break before chapters
   part-fullpage: true,     // LaTeX-style: part gets its own centered page
+  chapter-reset-per-part: true, // false = chapters keep counting across parts
 
   // TOC styling
   toc-title: "Table of Contents",  // Default TOC title
@@ -224,6 +235,11 @@
   toc-subsection-size: 10pt,
   toc-fill: repeat[.],
   toc-show-subsections: true,
+  // Space before each table-of-contents entry of a level (auto = the TOC style's own)
+  toc-part-above: auto,
+  toc-chapter-above: auto,
+  toc-section-above: auto,
+  toc-subsection-above: auto,
 ))
 
 // ============================================================================
@@ -249,6 +265,7 @@
   show-section-number: none,
   show-subsection-number: none,
   show-chapter-in-section: none,
+  ref-numbering: none,
   part-numbering: none,
   chapter-numbering: none,
   section-numbering: none,
@@ -267,9 +284,17 @@
   section-below: none,
   subsection-above: none,
   subsection-below: none,
+  subsubsection-above: none,
+  subsubsection-below: none,
+  part-number-gap: none,
+  chapter-number-gap: none,
+  section-number-gap: none,
+  subsection-number-gap: none,
+  subsubsection-number-gap: none,
   part-pagebreak: none,
   chapter-pagebreak: none,
   part-fullpage: none,
+  chapter-reset-per-part: none,
   toc-title: none,
   lof-title: none,
   lot-title: none,
@@ -279,8 +304,12 @@
   toc-chapter-size: none,
   toc-section-size: none,
   toc-subsection-size: none,
-  toc-fill: none,
+  toc-fill: auto,  // auto = keep current; none = no leader
   toc-show-subsections: none,
+  toc-part-above: none,
+  toc-chapter-above: none,
+  toc-section-above: none,
+  toc-subsection-above: none,
 ) = {
   beautitled-config.update(cfg => {
     let new = cfg
@@ -314,6 +343,11 @@
     if show-chapter-in-section != none { new.show-chapter-in-section = show-chapter-in-section }
     if show-section-number != none { new.show-section-number = show-section-number }
     if show-subsection-number != none { new.show-subsection-number = show-subsection-number }
+    if ref-numbering != none {
+      assert(ref-numbering in ("heading", "full"),
+        message: "beautitled-setup: ref-numbering must be \"heading\" or \"full\", got " + repr(ref-numbering))
+      new.ref-numbering = ref-numbering
+    }
     if part-numbering != none { new.part-numbering = part-numbering }
     if chapter-numbering != none { new.chapter-numbering = chapter-numbering }
     if section-numbering != none { new.section-numbering = section-numbering }
@@ -335,6 +369,7 @@
     if part-pagebreak != none { new.part-pagebreak = part-pagebreak }
     if chapter-pagebreak != none { new.chapter-pagebreak = chapter-pagebreak }
     if part-fullpage != none { new.part-fullpage = part-fullpage }
+    if chapter-reset-per-part != none { new.chapter-reset-per-part = chapter-reset-per-part }
     if toc-title != none { new.toc-title = toc-title }
     if lof-title != none { new.lof-title = lof-title }
     if lot-title != none { new.lot-title = lot-title }
@@ -344,8 +379,19 @@
     if toc-chapter-size != none { new.toc-chapter-size = toc-chapter-size }
     if toc-section-size != none { new.toc-section-size = toc-section-size }
     if toc-subsection-size != none { new.toc-subsection-size = toc-subsection-size }
-    if toc-fill != none { new.toc-fill = toc-fill }
+    if toc-fill != auto { new.toc-fill = toc-fill }
     if toc-show-subsections != none { new.toc-show-subsections = toc-show-subsections }
+    if subsubsection-above != none { new.subsubsection-above = subsubsection-above }
+    if subsubsection-below != none { new.subsubsection-below = subsubsection-below }
+    if part-number-gap != none { new.part-number-gap = part-number-gap }
+    if chapter-number-gap != none { new.chapter-number-gap = chapter-number-gap }
+    if section-number-gap != none { new.section-number-gap = section-number-gap }
+    if subsection-number-gap != none { new.subsection-number-gap = subsection-number-gap }
+    if subsubsection-number-gap != none { new.subsubsection-number-gap = subsubsection-number-gap }
+    if toc-part-above != none { new.toc-part-above = toc-part-above }
+    if toc-chapter-above != none { new.toc-chapter-above = toc-chapter-above }
+    if toc-section-above != none { new.toc-section-above = toc-section-above }
+    if toc-subsection-above != none { new.toc-subsection-above = toc-subsection-above }
     new
   })
 }
@@ -373,32 +419,46 @@
 // Protected dot separator for numbering (prevents decimal-comma regex from matching)
 #let _numsep = "\u{2060}.\u{2060}"
 
-// Render a heading number from its counter values. Single source of truth for
-// the heading itself, its outline entry and beautitled-ref, so a reference can
-// never print a different number than the title it points at. `nums` holds the
-// counter values for the level, outermost first.
-//
-// The explicit fallbacks reproduce the historical output verbatim (they use
-// _numsep rather than typography.typ's plain dot). A configured pattern —
-// subsection-numbering: "1.1.1" for a full "1.5.2" — takes precedence over them
-// on both paths, because both go through the same *-number helper.
-#let _heading-number(env-type, nums, cfg) = {
+// Bare heading numbers, without the punctuation a renderer adds around them.
+// A style whose headings print a number in another form (with the chapter,
+// in roman numerals...) declares it under its `numbers` key, and its own
+// renderers use the same functions: beautitled-ref reads them too, so a
+// reference prints the number the reader sees on the heading.
+#let _default-numbers = (
+  part: n => numbering("I", n),
+  chapter: n => [#n],
+  section: (ch, sec) => [#sec],
+  subsection: (ch, sec, sub) => [#str(sec)#_numsep#str(sub)],
+  subsubsection: (ch, sec, sub, subsub) => [#str(sec)#_numsep#str(sub)#_numsep#str(subsub)],
+)
+
+// ref-numbering: "full": hierarchical numbers, whatever the style prints.
+#let _full-numbers = (
+  part: n => numbering("I", n),
+  chapter: n => [#n],
+  section: (ch, sec) => if ch > 0 { [#str(ch)#_numsep#str(sec)] } else { [#str(sec)] },
+  subsection: (ch, sec, sub) => if ch > 0 { [#str(ch)#_numsep#str(sec)#_numsep#str(sub)] } else { [#str(sec)#_numsep#str(sub)] },
+  subsubsection: (ch, sec, sub, subsub) => if ch > 0 { [#str(ch)#_numsep#str(sec)#_numsep#str(sub)#_numsep#str(subsub)] } else { [#str(sec)#_numsep#str(sub)#_numsep#str(subsub)] },
+)
+
+// Render a heading number from its counter values (`nums`, outermost first)
+// with the number forms `forms`. A configured pattern (section-numbering:
+// "1.1"...) takes precedence, exactly as on the heading itself, because both
+// go through the same *-number helper.
+#let _heading-number(env-type, nums, cfg, forms) = {
   if env-type == "part" {
-    part-number(nums.at(0), cfg)
+    part-number(nums.at(0), cfg, fallback: (forms.part)(nums.at(0)))
   } else if env-type == "chapter" {
-    chapter-number(nums.at(0), cfg)
+    chapter-number(nums.at(0), cfg, fallback: (forms.chapter)(nums.at(0)))
   } else if env-type == "section" {
     let (ch, sec) = nums
-    section-number(ch, sec, cfg,
-      fallback: if ch > 0 { [#str(ch)#_numsep#str(sec)] } else { [#str(sec)] })
+    section-number(ch, sec, cfg, fallback: (forms.section)(ch, sec))
   } else if env-type == "subsection" {
     let (ch, sec, sub) = nums
-    subsection-number(ch, sec, sub, cfg,
-      fallback: [#str(sec)#_numsep#str(sub)])
+    subsection-number(ch, sec, sub, cfg, fallback: (forms.subsection)(ch, sec, sub))
   } else if env-type == "subsubsection" {
     let (ch, sec, sub, subsub) = nums
-    subsubsection-number(ch, sec, sub, subsub, cfg,
-      fallback: [#str(sec)#_numsep#str(sub)#_numsep#str(subsub)])
+    subsubsection-number(ch, sec, sub, subsub, cfg, fallback: (forms.subsubsection)(ch, sec, sub, subsub))
   } else {
     none
   }
@@ -536,7 +596,7 @@
     part-counter.step()
   }
   part-occurrence-counter.step()
-  chapter-counter.update(0)
+  context if beautitled-config.get().chapter-reset-per-part { chapter-counter.update(0) }
   section-counter.update(0)
   subsection-counter.update(0)
   subsubsection-counter.update(0)
@@ -773,7 +833,7 @@
     } else {
       place(hide[#heading(level: outline-level, outlined: false, bookmarked: true, outline-title) <_btl-internal>])
     }
-    v(cfg.subsection-above)
+    v(if cfg.subsubsection-above == auto { cfg.subsection-above } else { cfg.subsubsection-above })
     if "subsubsection" in style {
       (style.subsubsection)(title, ch-num, sec-num, subsec-num, subsubsec-num, cfg, show-num)
     } else {
@@ -785,7 +845,7 @@
     if label != none {
       _ref-marker(label, "subsubsection", show-num, title, from-init)
     }
-    v(cfg.subsection-below)
+    v(if cfg.subsubsection-below == auto { cfg.subsection-below } else { cfg.subsubsection-below })
     _sync-heading-counter()
   }
 }
@@ -852,7 +912,10 @@
         (chapter-counter.at(loc).first(), section-counter.at(loc).first(),
          subsection-counter.at(loc).first(), subsubsection-counter.at(loc).first())
       }
-      let num = _heading-number(env-type, nums, cfg)
+      let forms = if cfg.ref-numbering == "full" { _full-numbers } else {
+        _default-numbers + get-style-renderer(cfg.style).at("numbers", default: (:))
+      }
+      let num = _heading-number(env-type, nums, cfg, forms)
       let prefix = if supplement == auto { cfg.at(prefix-key, default: none) } else { supplement }
       if short or prefix in (none, []) { num } else { [#prefix #num] }
     } else {
@@ -1470,11 +1533,13 @@
     renderer.part
   } else {
     it => {
+      // No leader: the rule below already ties the title to its page, and
+      // a dotted fill on the part line read as noise in every legacy style.
       block(above: 0.9em, below: 0.35em)[
         #align(center)[
           #text(size: cfg.toc-part-size, weight: "bold", fill: primary)[
             #link(it.location)[#it.body]
-            #box(width: 1fr, cfg.toc-fill)
+            #h(1fr)
             #it.page
           ]
           #line(length: 100%, stroke: 0.6pt + accent)
@@ -1541,6 +1606,15 @@
   if style != none { style } else if cfg.toc-style != none { cfg.toc-style } else { cfg.style }
 }
 
+// Space before a TOC entry: toc-<level>-above overrides the TOC style's own
+// spacing. The wrapper's own spacing replaces the entry's (block spacing at
+// the edge of a container is dropped), and below: 0pt leaves the gap to the
+// next entry to that entry's own "above".
+#let _toc-spaced(cfg, level, body) = {
+  let above = cfg.at("toc-" + level + "-above", default: auto)
+  if above == auto { body } else { block(above: above, below: 0pt, body) }
+}
+
 /// Styled table of contents
 #let beautitled-toc(
   title: auto,  // auto = use config toc-title, none = no title, or custom string
@@ -1563,23 +1637,23 @@
     let e = _toc-entry(it)
     if has-parts {
       if it.level == 1 {
-        (toc-renderer.part)(e)
+        _toc-spaced(cfg, "part", (toc-renderer.part)(e))
       } else if it.level == 2 {
-        block(inset: (left: cfg.toc-indent))[#(toc-renderer.chapter)(e)]
+        _toc-spaced(cfg, "chapter", block(inset: (left: cfg.toc-indent))[#(toc-renderer.chapter)(e)])
       } else if it.level == 3 {
-        block(inset: (left: cfg.toc-indent))[#(toc-renderer.section)(e)]
+        _toc-spaced(cfg, "section", block(inset: (left: cfg.toc-indent))[#(toc-renderer.section)(e)])
       } else if it.level == 4 {
-        block(inset: (left: cfg.toc-indent))[#(toc-renderer.subsection)(e)]
+        _toc-spaced(cfg, "subsection", block(inset: (left: cfg.toc-indent))[#(toc-renderer.subsection)(e)])
       } else {
         it
       }
     } else {
       if it.level == 1 {
-        (toc-renderer.chapter)(e)
+        _toc-spaced(cfg, "chapter", (toc-renderer.chapter)(e))
       } else if it.level == 2 {
-        (toc-renderer.section)(e)
+        _toc-spaced(cfg, "section", (toc-renderer.section)(e))
       } else if it.level == 3 {
-        (toc-renderer.subsection)(e)
+        _toc-spaced(cfg, "subsection", (toc-renderer.subsection)(e))
       } else {
         it
       }

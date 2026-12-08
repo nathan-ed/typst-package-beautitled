@@ -5,7 +5,7 @@
 // Whitespace creates hierarchy; decoration is deliberately limited.
 // ============================================================================
 
-#import "../typography.typ": heading-face, part-number, chapter-number, section-number, subsection-number, subsubsection-number
+#import "../typography.typ": number-gap, heading-face, part-number, chapter-number, section-number, subsection-number, subsubsection-number
 
 #let style-anchor = (
   part: (title, num, cfg, show-num) => {
@@ -62,7 +62,7 @@
             #text(size: 0.72em, weight: "semibold", fill: accent)[
               #section-number(ch-num, sec-num, cfg, fallback: [#sec-num])
             ]
-            #h(0.62em)
+            #h(number-gap(cfg, "section", 0.62em))
           ]
           #title
         ]
@@ -79,7 +79,7 @@
           #text(size: 0.8em, weight: "semibold", fill: secondary)[
             #subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)])
           ]
-          #h(0.6em)
+          #h(number-gap(cfg, "subsection", 0.6em))
         ]
         #title
       ]
@@ -95,7 +95,7 @@
           #text(fill: secondary)[
             #subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])
           ]
-          #h(0.5em)
+          #h(number-gap(cfg, "subsubsection", 0.5em))
         ]
         #title
       ]

@@ -24,7 +24,7 @@ expect() { # expect <file> <CHK-name> <expected text>
   fi
 }
 
-for f in refs refs-parts; do
+for f in refs refs-parts options refs-styles spacing; do
   if ! typst compile --root . "tests/$f.typ" "$tmp/$f.pdf" 2>"$tmp/$f.err"; then
     echo "FAIL  $f.typ did not compile:"
     cat "$tmp/$f.err"
@@ -33,16 +33,17 @@ for f in refs refs-parts; do
   pdftotext "$tmp/$f.pdf" "$tmp/$f.txt"
 done
 
-# Native headings transformed by beautitled-init
+# Native headings transformed by beautitled-init. The "minimal" style prints
+# a section as "5": the reference prints the same number.
 expect refs CHK-nativechap "Chapitre 1"
-expect refs CHK-nativesec  "Section 1.5"
+expect refs CHK-nativesec  "Section 5"
 # Custom subsection pattern "1.1.1" -> full hierarchical number
 expect refs CHK-subsection "Sous-section 1.5.2"
 # Direct #section / #subsection calls continue past the native ones
-expect refs CHK-directsec  "Section 1.6"
+expect refs CHK-directsec  "Section 6"
 expect refs CHK-directsub  "Sous-section 1.6.1"
 # Modifiers
-expect refs CHK-short      "1.5"
+expect refs CHK-short      "5"
 expect refs CHK-shortsub   "1.5.2"
 expect refs CHK-page       "Chapitre 1 (p. 1)"
 # Explicitly unnumbered heading falls back to its title
@@ -50,11 +51,11 @@ expect refs CHK-nonum      "Section sans numéro"
 # Missing label keeps the historical placeholder
 expect refs CHK-missing    "??"
 # Native @label references (issue #6)
-expect refs CHK-atsec      "Section 1.5"
+expect refs CHK-atsec      "Section 5"
 expect refs CHK-atchap     "Chapitre 1"
-expect refs CHK-atdirect   "Section 1.6"
+expect refs CHK-atdirect   "Section 6"
 expect refs CHK-atsupp     "Sub. 1.5.2"
-expect refs CHK-suppnone   "1.5"
+expect refs CHK-suppnone   "5"
 
 # enable-parts: true, plus a custom section numbering pattern
 expect refs-parts CHK-part          "Partie I"
@@ -65,5 +66,48 @@ expect refs-parts CHK-customdirect  "Section I-3"
 expect refs-parts CHK-partpage      "Chapitre 1 (p. 1)"
 expect refs-parts CHK-atpart        "Partie I"
 expect refs-parts CHK-atpsec        "Section I-2"
+
+# chapter-reset-per-part: false; ref-numbering: "heading" (default) and "full"
+expect options CHK-contchap   "Chapitre 3"
+expect options CHK-nochapsec  "Section 4 (p. 1)"
+expect options CHK-nochapsub  "Sous-section 4.1"
+expect options CHK-atnochap   "Section 4"
+expect options CHK-fullsec     "Section 2.4"
+expect options CHK-fullsub     "Sous-section 2.4.1"
+# toc-fill: none leaves no leader dots in the table of contents
+if grep -q '\.\.\.' "$tmp/options.txt"; then
+  echo "FAIL  CHK-tocfill        leader dots found with toc-fill: none"; fail=1
+else
+  echo "ok    CHK-tocfill        no leader"
+fi
+
+# Every style: the reference prints the number its heading shows
+# (chapter 3, section 4, subsection 1, subsubsection 1).
+expect refs-styles CHK-academic "Chapitre 3 | Section 3.4 | Sous-section 3.4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-anchor "Chapitre 3 | Section 4 | Sous-section 4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-bold "Chapitre 3 | Section 4 | Sous-section 4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-classic "Chapitre III | Section 4 | Sous-section 4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-classical "Chapitre 3 | Section 4 | Sous-section 4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-clean "Chapitre 3 | Section 4 | Sous-section 4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-creative "Chapitre 3 | Section 4 | Sous-section 4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-educational "Chapitre 3 | Section 3.4 | Sous-section 3.4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-elegant "Chapitre III | Section iv | Sous-section 4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-folio "Chapitre 3 | Section 4 | Sous-section 4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-magazine "Chapitre 3 | Section 4 | Sous-section 1 | Paragraphe 4.1.1"
+expect refs-styles CHK-minimal "Chapitre 3 | Section 4 | Sous-section 4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-modern "Chapitre 3 | Section 4 | Sous-section 4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-notes "Chapitre 3 | Section 4 | Sous-section 4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-scholarly "Chapitre III | Section 4 | Sous-section 4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-schoolbook "Chapitre 3 | Section 4 | Sous-section 4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-structured "Chapitre 3 | Section 4 | Sous-section 4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-technical "Chapitre 3 | Section 3.4 | Sous-section 3.4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-terrace "Chapitre 3 | Section 4 | Sous-section 4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-textbook "Chapitre 3 | Section 4 | Sous-section 4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-titled "Chapitre 3 | Section 4 | Sous-section 4.1 | Paragraphe 4.1.1"
+expect refs-styles CHK-vintage "Chapitre III | Section IV | Sous-section i | Paragraphe a"
+
+# Spacing options compile in every style (tests/spacing.typ)
+n=$(grep -o 'CHK-spacing-[a-z]*' "$tmp/spacing.txt" | sort -u | wc -l)
+if [ "$n" -eq 22 ]; then echo "ok    CHK-spacing        22 styles"; else echo "FAIL  CHK-spacing        $n styles of 22"; fail=1; fi
 
 exit $fail

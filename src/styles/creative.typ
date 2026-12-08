@@ -4,7 +4,7 @@
 // PRINT-FRIENDLY: minimal ink, clear hierarchy
 // ============================================================================
 
-#import "../typography.typ": part-number, chapter-number, section-number, subsection-number, subsubsection-number
+#import "../typography.typ": number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number
 
 #let style-creative = (
   part: (title, num, cfg, show-num) => {
@@ -56,7 +56,8 @@
 
     grid(
       columns: (auto, 1fr),
-      gutter: 0.6em,
+      column-gutter: number-gap(cfg, "section", 0.6em),
+      row-gutter: 0.6em,
       align: horizon,
       [
         #if show-num [
@@ -88,7 +89,7 @@
       box(width: 8pt, height: 2pt, stroke: 0.8pt + cfg.accent-color),
       box(width: 4pt, height: 2pt, stroke: 0.8pt + secondary),
       text(size: cfg.subsection-size, weight: "semibold", fill: primary)[
-        #if show-num [#text(fill: secondary)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)])]#h(0.3em)]
+        #if show-num [#text(fill: secondary)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)])]#h(number-gap(cfg, "subsection", 0.3em))]
         #title
       ],
     )
@@ -99,7 +100,7 @@
     let secondary = cfg.secondary-color
     text(size: cfg.subsubsection-size, fill: primary)[
       #text(fill: cfg.accent-color)[→]#h(0.2em)
-      #if show-num [#text(fill: secondary)[#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])]#h(0.2em)]
+      #if show-num [#text(fill: secondary)[#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])]#h(number-gap(cfg, "subsubsection", 0.2em))]
       #text(weight: "medium")[#title]
     ]
   },

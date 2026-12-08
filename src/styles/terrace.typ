@@ -4,7 +4,7 @@
 // through a tight two-column grid instead of floating elsewhere on the line.
 // ============================================================================
 
-#import "../typography.typ": heading-face, part-number, chapter-number, section-number, subsection-number, subsubsection-number
+#import "../typography.typ": number-gap, heading-face, part-number, chapter-number, section-number, subsection-number, subsubsection-number
 
 #let style-terrace = (
   part: (title, num, cfg, show-num) => {
@@ -14,7 +14,8 @@
     heading-face(cfg)[
       #grid(
         columns: (auto, 1fr),
-        gutter: 0.9em,
+        column-gutter: number-gap(cfg, "part", 0.9em),
+        row-gutter: 0.9em,
         align: (right + top, left + top),
         if show-num {
           text(size: cfg.part-size + 11pt, weight: "light", fill: accent)[#part-number(num, cfg)]
@@ -40,7 +41,8 @@
       #block(width: 100%, above: 0pt, below: 0pt)[
         #grid(
           columns: (auto, 1fr),
-          gutter: 0.85em,
+          column-gutter: number-gap(cfg, "chapter", 0.85em),
+          row-gutter: 0.85em,
           align: (right + top, left + top),
           if show-num {
             text(size: cfg.chapter-size + 13pt, weight: "light", fill: accent)[
@@ -73,7 +75,8 @@
     heading-face(cfg)[
       #grid(
         columns: (auto, 1fr),
-        gutter: 0.65em,
+        column-gutter: number-gap(cfg, "section", 0.65em),
+        row-gutter: 0.65em,
         align: (right + horizon, left + horizon),
         if show-num {
           text(size: 9pt, weight: "semibold", fill: accent)[
@@ -100,7 +103,7 @@
           #text(size: 0.8em, weight: "semibold", fill: accent)[
             #subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)])
           ]
-          #h(0.6em)
+          #h(number-gap(cfg, "subsection", 0.6em))
         ]
         #title
       ]
@@ -116,7 +119,7 @@
           #text(fill: secondary)[
             #subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])
           ]
-          #h(0.5em)
+          #h(number-gap(cfg, "subsubsection", 0.5em))
         ]
         #title
       ]

@@ -64,3 +64,10 @@
     _number-with(cfg.at("subsubsection-numbering", default: auto), fallback, sec-num, subsec-num, subsubsec-num)
   }
 }
+
+// Space between a heading number and its title. The config key
+// <level>-number-gap overrides it; auto keeps the style's own value.
+#let number-gap(cfg, level, default) = {
+  let v = cfg.at(level + "-number-gap", default: auto)
+  if v == auto { default } else { v }
+}
