@@ -24,7 +24,7 @@ expect() { # expect <file> <CHK-name> <expected text>
   fi
 }
 
-for f in refs refs-parts options refs-styles spacing; do
+for f in refs refs-parts options refs-styles spacing toc-title; do
   if ! typst compile --root . "tests/$f.typ" "$tmp/$f.pdf" 2>"$tmp/$f.err"; then
     echo "FAIL  $f.typ did not compile:"
     cat "$tmp/$f.err"
@@ -109,5 +109,11 @@ expect refs-styles CHK-vintage "Chapitre III | Section IV | Sous-section i | Par
 # Spacing options compile in every style (tests/spacing.typ)
 n=$(grep -o 'CHK-spacing-[a-z]*' "$tmp/spacing.txt" | sort -u | wc -l)
 if [ "$n" -eq 22 ]; then echo "ok    CHK-spacing        22 styles"; else echo "FAIL  CHK-spacing        $n styles of 22"; fail=1; fi
+
+# toc-title: localized default, none = no title, custom string
+between() { tr '\n' ' ' < "$tmp/toc-title.txt" | sed -n "s/.*$1-start\(.*\)$1-end.*/\1/p"; }
+case "$(between CHK-tocdefault)" in *"Table des matières"*) echo "ok    CHK-toctitle-fr    Table des matières";; *) echo "FAIL  CHK-toctitle-fr"; fail=1;; esac
+case "$(between CHK-tocnone)" in *"Table"*|*"Sommaire"*) echo "FAIL  CHK-toctitle-none  a title is still drawn"; fail=1;; *) echo "ok    CHK-toctitle-none  no title";; esac
+grep -q "Sommaire" "$tmp/toc-title.txt" && echo "ok    CHK-toctitle-custom Sommaire" || { echo "FAIL  CHK-toctitle-custom"; fail=1; }
 
 exit $fail

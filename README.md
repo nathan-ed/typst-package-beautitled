@@ -268,6 +268,7 @@ The original 19 style names and renderers are retained for output compatibility.
 
   // Table of Contents
   toc-style: none,              // Different style for TOC (none = same as headings)
+  toc-title: auto,              // auto = "Table of Contents" in the text language; none = no title
   lof-title: auto,              // beautitled-figures title (auto = "List of Figures", localized)
   lot-title: auto,              // beautitled-tables title (auto = "List of Tables", localized)
   toc-indent: 1em,
@@ -410,6 +411,7 @@ as a TOC title in the current style instead of becoming a numbered chapter.
 - **References print the number the heading shows**, in its style: a section displayed "4." is referenced as "Section 4", no longer "Section 3.4"; "Chapitre III" in the roman-numeral styles; "Section 3.4" where the style itself shows the chapter (`academic`, `educational`, `technical`). The previous default mixed both forms ("Section 3.4" but "Sous-section 4.1"). `ref-numbering: "full"` gives hierarchical numbers everywhere. Each style declares its number forms once (`numbers` key), used by its headings and by `beautitled-ref` alike.
 
 #### Fixed
+- `toc-title: none` was ignored by `beautitled-setup`, so the TOC kept a title; it now removes it. The default title follows the text language ("Table des matières" in French) like the lists of figures and tables already did.
 - `toc-fill: none` was ignored by `beautitled-setup`; it now removes the leader.
 - The part line of the table of contents no longer carries the dotted leader in the TOC styles that have no part renderer of their own (`simple`, `classic`, ...).
 

@@ -384,7 +384,12 @@ beautitled provides a styled table of contents that matches your heading style.
 #beautitled-toc(title: "Contents")
 #beautitled-toc(title: "Table of Contents")
 #beautitled-toc(title: "Sommaire")
+#beautitled-toc(title: none)  // no title
 ```
+
+Without a title, the TOC uses `toc-title` from `beautitled-setup`: by default
+"Table of Contents" in the text language ("Table des matières" with
+`#set text(lang: "fr")`).
 
 == Parameters
 
@@ -479,6 +484,7 @@ These options can be set via `beautitled-setup`:
   fill: (col, row) => if row == 0 { luma(230) } else { none },
   [*Parameter*], [*Default*], [*Description*],
   [`toc-style`], [`none`], [Different style for TOC (overrides heading style)],
+  [`toc-title`], [`auto`], [TOC title; `auto` = "Table of Contents" in the text language ("Table des matières" in French), `none` = no title],
   [`toc-indent`], [`1em`], [Indentation per level],
   [`toc-part-size`], [`14pt`], [Font size for parts in TOC],
   [`toc-chapter-size`], [`14pt`], [Font size for chapters in TOC],
