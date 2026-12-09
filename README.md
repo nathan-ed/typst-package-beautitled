@@ -1,7 +1,7 @@
 # beautitled
 
 [![beautitled on Typst Universe](https://img.shields.io/badge/Typst_Universe-v._0.5.0-239dad?labelColor=eee)](https://typst.app/universe/package/beautitled)
-[![Full package manual as PDF](https://img.shields.io/badge/Manual-pdf-333333?labelColor=eee)](https://github.com/nathan-ed/typst-package-beautitled/blob/81586aab2ad50889b9773a52ca8faff13c4a8b11/docs/manual.pdf)
+[![Full package manual as PDF](https://img.shields.io/badge/Manual-pdf-333333?labelColor=eee)](https://github.com/nathan-ed/typst-package-beautitled/blob/cd5ac51700e2d11c7d80d37b825638603213e1ca/docs/manual.pdf)
 [![Distributed under the MIT license](https://img.shields.io/badge/License-MIT-333333?labelColor=eee)](LICENSE)
 
 Sleek, print-friendly heading styles for chapters, sections, parts, and tables of contents. Perfect for textbooks, course materials, academic papers, and any document that needs professional heading styles.
