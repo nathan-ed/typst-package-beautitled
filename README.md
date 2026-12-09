@@ -1,6 +1,6 @@
 # beautitled
 
-[![beautitled on Typst Universe](https://img.shields.io/badge/Typst_Universe-v._0.4.0-239dad?labelColor=eee)](https://typst.app/universe/package/beautitled)
+[![beautitled on Typst Universe](https://img.shields.io/badge/Typst_Universe-v._0.5.0-239dad?labelColor=eee)](https://typst.app/universe/package/beautitled)
 [![Full package manual as PDF](https://img.shields.io/badge/Manual-pdf-333333?labelColor=eee)](https://github.com/nathan-ed/typst-package-beautitled/blob/81586aab2ad50889b9773a52ca8faff13c4a8b11/docs/manual.pdf)
 [![Distributed under the MIT license](https://img.shields.io/badge/License-MIT-333333?labelColor=eee)](LICENSE)
 
@@ -24,7 +24,7 @@ Sleek, print-friendly heading styles for chapters, sections, parts, and tables o
 ## Quick Start
 
 ```typst
-#import "@preview/beautitled:0.4.0": *
+#import "@preview/beautitled:0.5.0": *
 
 #beautitled-setup(style: "anchor")
 #show: beautitled-init
@@ -442,7 +442,7 @@ as a TOC title in the current style instead of becoming a numbered chapter.
 
 ## Changelog
 
-### Unreleased
+### [0.5.0] - 2026-12-09
 
 #### Added
 - **Appendices:** `#beautitled-appendix()` starts the appendix, as `\appendix` does in LaTeX. Chapters that follow are numbered A, B, C under the appendix word ("Annexe A", "Appendix A", "Anhang A") in their headings, the table of contents, running headers and references; sections read A.1 wherever the chapter shows in section numbers (`academic`, `educational`, `technical`, `ref-numbering: "full"`, patterns such as `"1.1"`). A reference says "Annexe A" from anywhere in the document, and "Chapitre 2" from inside the appendix. Options: `prefix`, `numbering`, and any `beautitled-setup` option for a look of their own; `appendix-prefix` and `appendix-numbering` in `beautitled-setup`; the language presets set the appendix word. Documents without an appendix render identically.

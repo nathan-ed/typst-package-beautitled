@@ -1,6 +1,6 @@
 // beautitled - User Manual
 // ============================================================================
-#import "@preview/beautitled:0.4.0": *
+#import "@preview/beautitled:0.5.0": *
 
 #set page(margin: 2.5cm)
 #set text(font: "Linux Libertine", size: 11pt)
@@ -18,7 +18,7 @@
   #v(0.5em)
   #text(size: 16pt, fill: gray)[User Manual]
   #v(0.3em)
-  #text(size: 11pt, fill: gray)[Version 0.3.2]
+  #text(size: 11pt, fill: gray)[Version 0.5.0]
   #v(0.5em)
   #text(size: 11pt)[Nathan Scheinmann]
 ]
@@ -53,13 +53,13 @@
 == Installation
 
 ```typst
-#import "@preview/beautitled:0.4.0": *
+#import "@preview/beautitled:0.5.0": *
 ```
 
 == Basic Usage
 
 ```typst
-#import "@preview/beautitled:0.4.0": *
+#import "@preview/beautitled:0.5.0": *
 
 #beautitled-setup(style: "anchor")
 #show: beautitled-init
@@ -699,8 +699,9 @@ a `#part[Appendices]` before them for a part page.
 == Numbers and References
 
 - Sections read A.1, A.2… wherever the chapter appears in section numbers:
-  the `academic`, `educational` and `technical` styles, `ref-numbering:
-  "full"`, and custom patterns (`section-numbering: "1.1"` gives A.1).
+  the `academic`, `educational` and `technical` styles,
+  `ref-numbering: "full"`, and custom patterns (`section-numbering: "1.1"`
+  gives A.1).
 - A reference says "Appendix A" from anywhere in the document, and a reference
   from the appendix back to a regular chapter still says "Chapter 2".
 - The `titled` style's section label names the appendix ("Appendix A : Raw
@@ -718,8 +719,9 @@ a `#part[Appendices]` before them for a part page.
   [`..setup`], [], [Any `beautitled-setup` option, applied from here on: a style or colours of their own, e.g. `style: "minimal"`],
 )
 
-The same defaults can be set ahead with `beautitled-setup(appendix-prefix:
-..., appendix-numbering: ...)`; the language presets set the appendix word.
+The same defaults can be set ahead with `appendix-prefix` and
+`appendix-numbering` in `beautitled-setup`; the language presets set the
+appendix word.
 
 // ============================================================================
 = Page Breaks
@@ -750,7 +752,7 @@ beautitled includes several presets for common configurations. Presets are calle
 == Complete Example
 
 ```typst
-#import "@preview/beautitled:0.4.0": *
+#import "@preview/beautitled:0.5.0": *
 
 // 1. Choose a style
 #beautitled-setup(style: "scholarly")
@@ -874,7 +876,7 @@ The helper is exported from the package for cases where you want consistent
 colon spacing in your own content:
 
 ```typst
-#import "@preview/beautitled:0.4.0": colon-space
+#import "@preview/beautitled:0.5.0": colon-space
 
 Question#colon-space(): Why?
 ```
@@ -913,6 +915,16 @@ beautitled keeps the native `counter(heading)` synchronized with its internal co
 
 // ============================================================================
 = Changelog
+
+== Version 0.5.0
+- New `beautitled-appendix()`: the chapters that follow are numbered A, B, C under the appendix word ("Annexe A", "Appendix A") in headings, the table of contents, running headers and references; sections read A.1 where the style shows the chapter in section numbers
+- New `appendix-prefix` and `appendix-numbering` options; the language presets set the appendix word
+
+== Version 0.4.0
+- `chapter-reset-per-part: false` keeps chapters counting across parts
+- Spacing options: `subsubsection-above`/`-below`, `<level>-number-gap`, `toc-<level>-above`
+- `ref-numbering: "full"`; references print the number the heading shows, in its style
+- `toc-title: none` and `toc-fill: none` are honoured; the default TOC title follows the text language
 
 == Version 0.3.2
 - Native `@label` references to beautitled headings under `beautitled-init`; `@label[Sec.]` replaces the prefix word
