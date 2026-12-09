@@ -180,6 +180,8 @@ All configuration is done through the `beautitled-setup` function. You can call 
   [`section-prefix`], [`"Section"`], [Text before section number],
   [`subsection-prefix`], [`"Sous-section"`], [Text before subsection number (used by `beautitled-ref`)],
   [`subsubsection-prefix`], [`"Paragraphe"`], [Text before subsubsection number (used by `beautitled-ref`)],
+  [`appendix-prefix`], [`auto`], [Word for appendix chapters (see Appendices); `auto` follows the chapter prefix or the text language],
+  [`appendix-numbering`], [`"A"`], [Numbering of appendix chapters],
 
   // Spacing
   [`part-above`], [`2em`], [Space above parts],
@@ -668,6 +670,56 @@ The same holds for `section-numbering` and `subsubsection-numbering`.
 - The displayed prefix (`"Chapitre"`, `"Section"`, `"Sous-section"`, `"Paragraphe"`, etc.) respects the active language preset, and can be overridden per level with `part-prefix`, `chapter-prefix`, `section-prefix`, `subsection-prefix` and `subsubsection-prefix`.
 - When `show-part-number: false` (or the heading was called with `numbered: false`), the heading's title is shown instead of a number.
 - The reference is a clickable hyperlink to the heading's location in the document.
+
+// ============================================================================
+= Appendices
+
+`#beautitled-appendix()` starts the appendix, as `\appendix` does in LaTeX.
+The chapters that follow are numbered A, B, C… and named with the appendix
+word ("Annexe A", "Appendix A") in their headings, the table of contents, the
+running headers and references. Chapter numbering starts again from A.
+
+```typst
+#show: beautitled-init
+
+= Results
+== Measurements
+
+#beautitled-appendix()
+
+= Raw data         // Appendix A: Raw data
+== Protocol        // A.1 where the style shows the chapter in section numbers
+= Source code      // Appendix B: Source code
+```
+
+It works the same with direct calls (`#chapter[Raw data]` after the switch),
+and with parts enabled, where the appendix chapters are the `==` headings; add
+a `#part[Appendices]` before them for a part page.
+
+== Numbers and References
+
+- Sections read A.1, A.2… wherever the chapter appears in section numbers:
+  the `academic`, `educational` and `technical` styles, `ref-numbering:
+  "full"`, and custom patterns (`section-numbering: "1.1"` gives A.1).
+- A reference says "Appendix A" from anywhere in the document, and a reference
+  from the appendix back to a regular chapter still says "Chapter 2".
+- The `titled` style's section label names the appendix ("Appendix A : Raw
+  data") instead of "Ch.".
+
+== Parameters
+
+#table(
+  columns: (auto, auto, 1fr),
+  stroke: 0.5pt + gray,
+  inset: 6pt,
+  [*Parameter*], [*Default*], [*Description*],
+  [`prefix`], [`auto`], [Word before the letter. `auto`: `appendix-prefix` if set, otherwise "Annexe", "Appendix", "Anhang"… following the chapter prefix ("Chapitre" → "Annexe") or the text language. `none`: the letter alone],
+  [`numbering`], [`auto`], [Numbering of the appendix chapters: `auto` keeps `appendix-numbering` (`"A"`); `"I"`, `"A."` or a function],
+  [`..setup`], [], [Any `beautitled-setup` option, applied from here on: a style or colours of their own, e.g. `style: "minimal"`],
+)
+
+The same defaults can be set ahead with `beautitled-setup(appendix-prefix:
+..., appendix-numbering: ...)`; the language presets set the appendix word.
 
 // ============================================================================
 = Page Breaks

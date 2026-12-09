@@ -4,13 +4,13 @@
 // PRINT-FRIENDLY: thin borders, no fills
 // ============================================================================
 
-#import "../typography.typ": number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number
+#import "../typography.typ": chapter-tag, number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number
 
 // Bare numbers as this style prints them (see _default-numbers in lib.typ).
 // The renderers below and beautitled-ref both use them.
-#let _numbers = (
-  section: (ch, sec) => [#if ch > 0 [#ch.]#sec],
-  subsection: (ch, sec, sub) => [#if ch > 0 [#ch.]#str(sec)#"\u{2060}.\u{2060}"#str(sub)],
+#let _numbers(cfg) = (
+  section: (ch, sec) => [#if ch > 0 [#chapter-tag(ch, cfg).]#sec],
+  subsection: (ch, sec, sub) => [#if ch > 0 [#chapter-tag(ch, cfg).]#str(sec)#"\u{2060}.\u{2060}"#str(sub)],
 )
 
 #let style-technical = (
@@ -58,7 +58,7 @@
       [
         #if show-num [
           #box(stroke: 0.8pt + primary, inset: (x: 0.4em, y: 0.2em))[
-            #text(size: 10pt, weight: "bold", fill: primary)[#section-number(ch-num, sec-num, cfg, fallback: (_numbers.section)(ch-num, sec-num))]
+            #text(size: 10pt, weight: "bold", fill: primary)[#section-number(ch-num, sec-num, cfg, fallback: (_numbers(cfg).section)(ch-num, sec-num))]
           ]
         ]
       ],
@@ -74,7 +74,7 @@
 
     text(size: cfg.subsection-size, weight: "bold", fill: primary)[
       #if show-num [
-        #text(size: 9pt, fill: secondary)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: (_numbers.subsection)(ch-num, sec-num, subsec-num))]
+        #text(size: 9pt, fill: secondary)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: (_numbers(cfg).subsection)(ch-num, sec-num, subsec-num))]
         #h(number-gap(cfg, "subsection", 0.5em))
       ]
       #title

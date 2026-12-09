@@ -52,7 +52,8 @@
 
     let label-text = text(size: 9pt, weight: "regular", fill: secondary)[
       #if show-ch and ch-info.num != none [
-        Ch. #chapter-number(ch-info.num, cfg) : #ch-info.title #h(0.3em) — #h(0.3em)
+        // in the appendix the chapter goes by its prefix: "Annexe A", not "Ch. A"
+        #if cfg.at("appendix", default: false) [#cfg.chapter-prefix] else [Ch.] #chapter-number(ch-info.num, cfg) : #ch-info.title #h(0.3em) — #h(0.3em)
       ]
       #if show-num [#text(tracking: 0.1em)[#upper(cfg.section-prefix) #section-number(ch-num, sec-num, cfg, fallback: [#sec-num])]]
     ]

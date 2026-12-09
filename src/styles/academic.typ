@@ -4,13 +4,13 @@
 // PRINT-FRIENDLY: thin lines, no heavy fills
 // ============================================================================
 
-#import "../typography.typ": number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number
+#import "../typography.typ": chapter-tag, number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number
 
 // Bare numbers as this style prints them (see _default-numbers in lib.typ).
 // The renderers below and beautitled-ref both use them.
-#let _numbers = (
-  section: (ch, sec) => [#ch.#sec],
-  subsection: (ch, sec, sub) => [#ch.#str(sec)#"\u{2060}.\u{2060}"#str(sub)],
+#let _numbers(cfg) = (
+  section: (ch, sec) => [#chapter-tag(ch, cfg).#sec],
+  subsection: (ch, sec, sub) => [#chapter-tag(ch, cfg).#str(sec)#"\u{2060}.\u{2060}"#str(sub)],
 )
 
 #let style-academic = (
@@ -52,7 +52,7 @@
     let primary = cfg.primary-color
 
     text(size: cfg.section-size, weight: "bold", fill: primary)[
-      #if show-num [#section-number(ch-num, sec-num, cfg, fallback: (_numbers.section)(ch-num, sec-num))#h(number-gap(cfg, "section", 0.8em))]
+      #if show-num [#section-number(ch-num, sec-num, cfg, fallback: (_numbers(cfg).section)(ch-num, sec-num))#h(number-gap(cfg, "section", 0.8em))]
       #title
     ]
   },
@@ -61,7 +61,7 @@
     let primary = cfg.primary-color
 
     text(size: cfg.subsection-size, weight: "bold", fill: primary)[
-      #if show-num [#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: (_numbers.subsection)(ch-num, sec-num, subsec-num))#h(number-gap(cfg, "subsection", 0.6em))]
+      #if show-num [#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: (_numbers(cfg).subsection)(ch-num, sec-num, subsec-num))#h(number-gap(cfg, "subsection", 0.6em))]
       #title
     ]
   },

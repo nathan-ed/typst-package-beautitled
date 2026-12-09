@@ -5,7 +5,7 @@
 // ============================================================================
 
 // Import all styles
-#import "typography.typ": heading-face, colon-space, part-number, chapter-number, section-number, subsection-number, subsubsection-number
+#import "typography.typ": heading-face, colon-space, part-number, chapter-number, chapter-tag, section-number, subsection-number, subsubsection-number
 #import "styles/titled.typ": style-titled
 #import "styles/classic.typ": style-classic
 #import "styles/modern.typ": style-modern
@@ -198,6 +198,11 @@
   subsection-prefix: "Sous-section",
   subsubsection-prefix: "Paragraphe",
 
+  // Appendix (see beautitled-appendix)
+  appendix: false,  // set by beautitled-appendix: chapters from there on are appendices
+  appendix-numbering: "A",  // numbering of appendix chapters: A, B, C...
+  appendix-prefix: auto,  // auto = "Annexe", "Appendix"... following the chapter prefix or the text language
+
   // Spacing
   part-above: 2em,
   part-below: 1.2em,
@@ -276,6 +281,8 @@
   section-prefix: none,
   subsection-prefix: none,
   subsubsection-prefix: none,
+  appendix-numbering: none,
+  appendix-prefix: none,
   part-above: none,
   part-below: none,
   chapter-above: none,
@@ -358,6 +365,8 @@
     if section-prefix != none { new.section-prefix = section-prefix }
     if subsection-prefix != none { new.subsection-prefix = subsection-prefix }
     if subsubsection-prefix != none { new.subsubsection-prefix = subsubsection-prefix }
+    if appendix-numbering != none { new.appendix-numbering = appendix-numbering }
+    if appendix-prefix != none { new.appendix-prefix = appendix-prefix }
     if part-above != none { new.part-above = part-above }
     if part-below != none { new.part-below = part-below }
     if chapter-above != none { new.chapter-above = chapter-above }
@@ -434,12 +443,13 @@
 )
 
 // ref-numbering: "full": hierarchical numbers, whatever the style prints.
-#let _full-numbers = (
+// The chapter part is a letter in the appendix (chapter-tag).
+#let _full-numbers(cfg) = (
   part: n => numbering("I", n),
   chapter: n => [#n],
-  section: (ch, sec) => if ch > 0 { [#str(ch)#_numsep#str(sec)] } else { [#str(sec)] },
-  subsection: (ch, sec, sub) => if ch > 0 { [#str(ch)#_numsep#str(sec)#_numsep#str(sub)] } else { [#str(sec)#_numsep#str(sub)] },
-  subsubsection: (ch, sec, sub, subsub) => if ch > 0 { [#str(ch)#_numsep#str(sec)#_numsep#str(sub)#_numsep#str(subsub)] } else { [#str(sec)#_numsep#str(sub)#_numsep#str(subsub)] },
+  section: (ch, sec) => if ch > 0 { [#chapter-tag(ch, cfg)#_numsep#str(sec)] } else { [#str(sec)] },
+  subsection: (ch, sec, sub) => if ch > 0 { [#chapter-tag(ch, cfg)#_numsep#str(sec)#_numsep#str(sub)] } else { [#str(sec)#_numsep#str(sub)] },
+  subsubsection: (ch, sec, sub, subsub) => if ch > 0 { [#chapter-tag(ch, cfg)#_numsep#str(sec)#_numsep#str(sub)#_numsep#str(subsub)] } else { [#str(sec)#_numsep#str(sub)#_numsep#str(subsub)] },
 )
 
 // Render a heading number from its counter values (`nums`, outermost first)
@@ -743,7 +753,7 @@
     let show-num = if numbered == auto { cfg.show-section-number } else { numbered }
 
     let outline-title = if show-num {
-      if ch-num > 0 { [#section-number(ch-num, sec-num, cfg, fallback: [#str(ch-num)#_numsep#str(sec-num)]) #title] }
+      if ch-num > 0 { [#section-number(ch-num, sec-num, cfg, fallback: [#chapter-tag(ch-num, cfg)#_numsep#str(sec-num)]) #title] }
       else { [#section-number(ch-num, sec-num, cfg, fallback: [#str(sec-num).]) #title] }
     } else { title }
     let outline-level = if cfg.enable-parts { 3 } else { 2 }
@@ -852,6 +862,69 @@
 }
 
 // ============================================================================
+// Appendix
+// ============================================================================
+
+// Default word for an appendix chapter. It follows the chapter prefix when
+// it is one of the known ones (the presets set it whatever the text language
+// is), the text language otherwise. Must be called inside context.
+#let _appendix-default-prefix(cfg) = {
+  let by-chapter = (
+    "Chapitre": "Annexe",
+    "Chapter": "Appendix",
+    "Kapitel": "Anhang",
+    "Capitolo": "Appendice",
+    "Capítulo": "Apéndice",
+  )
+  let by-lang = (fr: "Annexe", en: "Appendix", de: "Anhang", it: "Appendice", es: "Apéndice")
+  let prefix = cfg.chapter-prefix
+  if type(prefix) == str and prefix in by-chapter { by-chapter.at(prefix) }
+  else { by-lang.at(text.lang, default: "Appendix") }
+}
+
+/// Start the appendix, as `\appendix` does in LaTeX: the chapters that
+/// follow are numbered A, B, C… and named with the appendix prefix ("Annexe
+/// A", "Appendix A"), in their headings, the table of contents and
+/// references. Where a style prints the chapter in section numbers, sections
+/// read A.1, A.2…, and so do custom patterns such as `section-numbering:
+/// "1.1"`. Chapter numbering starts again from A.
+///
+/// Works with direct #chapter calls and with native `=` headings under
+/// beautitled-init (with parts enabled, the chapters are the `==` headings).
+///
+/// Parameters:
+///   prefix    - Word before the letter: auto = appendix-prefix if set,
+///               otherwise "Annexe", "Appendix", "Anhang"… following the
+///               chapter prefix or the text language; none = the letter alone
+///   numbering - Numbering of the appendix chapters (default "A", or
+///               appendix-numbering): "A", "I", "A.", a function…
+///   ..setup   - Any beautitled-setup option, applied from here on: a style
+///               or colours of their own for the appendices
+#let beautitled-appendix(prefix: auto, numbering: auto, ..setup) = {
+  assert(setup.pos().len() == 0,
+    message: "beautitled-appendix: takes no positional arguments; give a title with #chapter or a heading after it")
+  if setup.named().len() > 0 { beautitled-setup(..setup.named()) }
+  context {
+    let cfg = beautitled-config.get()
+    let word = if prefix != auto { prefix }
+      else if cfg.at("appendix-prefix", default: auto) != auto { cfg.appendix-prefix }
+      else { _appendix-default-prefix(cfg) }
+    beautitled-config.update(c => {
+      let new = c
+      new.appendix = true
+      new.chapter-prefix = if word == none { [] } else { word }
+      if numbering != auto { new.appendix-numbering = numbering }
+      new
+    })
+  }
+  chapter-counter.update(0)
+  section-counter.update(0)
+  subsection-counter.update(0)
+  subsubsection-counter.update(0)
+  _sync-heading-counter()
+}
+
+// ============================================================================
 // Heading Reference
 // ============================================================================
 
@@ -896,6 +969,15 @@
     // carries its label before the counters are stepped (see _ref-marker).
     let loc = hit.location()
 
+    // Whether the target is an appendix is read where it stands, not where
+    // the reference does: "Annexe A" from chapter 1, "Chapitre 2" from the
+    // appendix
+    let target-cfg = beautitled-config.at(loc)
+    let cfg = cfg + (
+      appendix: target-cfg.at("appendix", default: false),
+      appendix-numbering: target-cfg.at("appendix-numbering", default: "A"),
+      chapter-prefix: target-cfg.chapter-prefix,
+    )
     let prefix-key = env-type + "-prefix"
     let num-text = if not show-num {
       info.title
@@ -913,8 +995,11 @@
         (chapter-counter.at(loc).first(), section-counter.at(loc).first(),
          subsection-counter.at(loc).first(), subsubsection-counter.at(loc).first())
       }
-      let forms = if cfg.ref-numbering == "full" { _full-numbers } else {
-        _default-numbers + get-style-renderer(cfg.style).at("numbers", default: (:))
+      let forms = if cfg.ref-numbering == "full" { _full-numbers(cfg) } else {
+        // A style's number forms may depend on the configuration (chapter-tag)
+        let style-forms = get-style-renderer(cfg.style).at("numbers", default: (:))
+        if type(style-forms) == function { style-forms = style-forms(cfg) }
+        _default-numbers + style-forms
       }
       let num = _heading-number(env-type, nums, cfg, forms)
       let prefix = if supplement == auto { cfg.at(prefix-key, default: none) } else { supplement }
@@ -1905,6 +1990,7 @@
   section-prefix: "Section",
   subsection-prefix: "Sous-section",
   subsubsection-prefix: "Paragraphe",
+  appendix-prefix: "Annexe",
 )
 
 /// English preset
@@ -1914,6 +2000,7 @@
   section-prefix: "Section",
   subsection-prefix: "Subsection",
   subsubsection-prefix: "Paragraph",
+  appendix-prefix: "Appendix",
 )
 
 /// German academic preset
@@ -1923,6 +2010,7 @@
   section-prefix: "Abschnitt",
   subsection-prefix: "Unterabschnitt",
   subsubsection-prefix: "Absatz",
+  appendix-prefix: "Anhang",
 )
 
 /// No numbering preset

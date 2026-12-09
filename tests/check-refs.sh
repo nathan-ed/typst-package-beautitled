@@ -15,7 +15,8 @@ fail=0
 
 expect() { # expect <file> <CHK-name> <expected text>
   local got
-  got=$(grep -m1 "^$2:" "$tmp/$1.txt" | sed "s/^$2: //" | tr -d '⁠')
+  # tr -d '\f': a check line that opens a page starts with a form feed
+  got=$(tr -d '\f' < "$tmp/$1.txt" | grep -m1 "^$2:" | sed "s/^$2: //" | tr -d '⁠')
   if [ "$got" = "$3" ]; then
     printf 'ok    %-18s %s\n' "$2" "$got"
   else
@@ -24,7 +25,7 @@ expect() { # expect <file> <CHK-name> <expected text>
   fi
 }
 
-for f in refs refs-parts options refs-styles spacing toc-title; do
+for f in refs refs-parts options refs-styles spacing toc-title appendix appendix-parts; do
   if ! typst compile --root . "tests/$f.typ" "$tmp/$f.pdf" 2>"$tmp/$f.err"; then
     echo "FAIL  $f.typ did not compile:"
     cat "$tmp/$f.err"
@@ -115,5 +116,28 @@ between() { tr '\n' ' ' < "$tmp/toc-title.txt" | sed -n "s/.*$1-start\(.*\)$1-en
 case "$(between CHK-tocdefault)" in *"Table des matières"*) echo "ok    CHK-toctitle-fr    Table des matières";; *) echo "FAIL  CHK-toctitle-fr"; fail=1;; esac
 case "$(between CHK-tocnone)" in *"Table"*|*"Sommaire"*) echo "FAIL  CHK-toctitle-none  a title is still drawn"; fail=1;; *) echo "ok    CHK-toctitle-none  no title";; esac
 grep -q "Sommaire" "$tmp/toc-title.txt" && echo "ok    CHK-toctitle-custom Sommaire" || { echo "FAIL  CHK-toctitle-custom"; fail=1; }
+
+
+# beautitled-appendix: letters in headings, TOC and references, wherever the
+# reference stands (tests/appendix.typ, native headings, minimal style)
+expect appendix CHK-before-app      "Annexe A"
+expect appendix CHK-before-appsub   "Sous-section A.1.1"
+expect appendix CHK-back-chapter    "Chapitre 2"
+expect appendix CHK-back-section    "Section 1"
+expect appendix CHK-app-section     "Section 1"
+expect appendix CHK-app-page        "Annexe A (p. 1)"
+expect appendix CHK-app-second      "Annexe B"
+for entry in "Chapitre 2 : Deuxième chapitre" "Annexe A : Données brutes" "A.1 Mesures" "Annexe B : Code source"; do
+  if tr -d '⁠' < "$tmp/appendix.txt" | grep -qF "$entry"; then echo "ok    CHK-app-toc        $entry"
+  else echo "FAIL  CHK-app-toc        \"$entry\" not in the table of contents"; fail=1; fi
+done
+# Parts, direct calls, English preset, ref-numbering "full", a style of its
+# own for the appendix and appendix numbering "A." (tests/appendix-parts.typ)
+expect appendix-parts CHK-p-before  "Appendix A."
+expect appendix-parts CHK-p-appsec  "Section A.1"
+expect appendix-parts CHK-p-appsub  "Subsection A.1.1"
+expect appendix-parts CHK-p-back    "Section 2.2"
+expect appendix-parts CHK-p-short   "A."
+expect appendix-parts CHK-p-second  "Appendix B."
 
 exit $fail

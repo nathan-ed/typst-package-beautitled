@@ -15,6 +15,7 @@ Sleek, print-friendly heading styles for chapters, sections, parts, and tables o
 - **Styled Table of Contents** - Each style has a matching TOC design
 - **Lists of figures and tables** - `beautitled-figures` / `beautitled-tables` in the same TOC look; a native `#outline(...)` works too
 - **Optional parts** - LaTeX-like parts above chapters
+- **Appendices** - `#beautitled-appendix()` numbers the chapters that follow A, B, C as "Annexe A", "Appendix A", like LaTeX's `\appendix`
 - **Page breaks** - Optional automatic page breaks before chapters
 - **Multilingual** - Customizable prefixes for any language
 - **Native Typst support** - Works with `= Heading` syntax
@@ -74,6 +75,43 @@ LaTeX's default behavior. Every style has its own coherent part renderer.
 === Integers
 ==== Arithmetic
 ```
+
+## Appendices
+
+`#beautitled-appendix()` starts the appendix, as `\appendix` does in LaTeX.
+The chapters that follow are numbered A, B, C… and named with the appendix
+word: "Annexe A", "Appendix A", in their headings, the table of contents and
+references. Chapter numbering starts again from A.
+
+```typst
+#show: beautitled-init
+
+= Results
+== Measurements
+
+#beautitled-appendix()
+
+= Raw data         // Annexe A : Raw data
+== Protocol        // A.1 where the style shows the chapter in section numbers
+= Source code      // Annexe B : Source code
+```
+
+- **Sections** read A.1, A.2… wherever the chapter appears in section
+  numbers: the `academic`, `educational` and `technical` styles,
+  `ref-numbering: "full"`, and custom patterns such as
+  `section-numbering: "1.1"`.
+- **References** say "Annexe A" from anywhere in the document, and a reference
+  from the appendix back to a regular chapter still says "Chapitre 2".
+- **The word** follows the chapter prefix ("Chapitre" → "Annexe", "Chapter" →
+  "Appendix", "Kapitel" → "Anhang"), otherwise the text language. Set it with
+  `appendix-prefix` or `beautitled-appendix(prefix: "Annexe")`; `prefix: none`
+  leaves the letter alone.
+- **The numbering** is `"A"` by default; `numbering: "I"` (or
+  `appendix-numbering`) gives Annexe I, II, III.
+- **A look of their own:** any `beautitled-setup` option can be given too, and
+  applies from there on: `#beautitled-appendix(style: "minimal")`.
+- With parts enabled, appendix chapters are the `==` headings; add a
+  `#part[Appendices]` before them if you want a part page.
 
 ## Available Styles (22)
 
@@ -254,6 +292,10 @@ The original 19 style names and renderers are retained for output compatibility.
   subsection-prefix: "Sous-section",
   subsubsection-prefix: "Paragraphe",
 
+  // Appendix (see beautitled-appendix)
+  appendix-prefix: auto,        // auto: "Annexe", "Appendix"... following chapter-prefix or the text language
+  appendix-numbering: "A",      // numbering of appendix chapters
+
   // Spacing (part-, chapter-, section-, subsection-, subsubsection-)
   section-above: 1em,
   section-below: 0.5em,
@@ -381,9 +423,9 @@ as a TOC title in the current style instead of becoming a numbered chapter.
 ## Language Presets
 
 ```typst
-#preset-french()   // "Partie", "Chapitre", "Section"
-#preset-english()  // "Part", "Chapter", "Section"
-#preset-german()   // "Teil", "Kapitel", "Abschnitt"
+#preset-french()   // "Partie", "Chapitre", "Section", "Annexe"
+#preset-english()  // "Part", "Chapter", "Section", "Appendix"
+#preset-german()   // "Teil", "Kapitel", "Abschnitt", "Anhang"
 #preset-no-numbers()
 ```
 
@@ -399,6 +441,11 @@ as a TOC title in the current style instead of becoming a numbered chapter.
 ```
 
 ## Changelog
+
+### Unreleased
+
+#### Added
+- **Appendices:** `#beautitled-appendix()` starts the appendix, as `\appendix` does in LaTeX. Chapters that follow are numbered A, B, C under the appendix word ("Annexe A", "Appendix A", "Anhang A") in their headings, the table of contents, running headers and references; sections read A.1 wherever the chapter shows in section numbers (`academic`, `educational`, `technical`, `ref-numbering: "full"`, patterns such as `"1.1"`). A reference says "Annexe A" from anywhere in the document, and "Chapitre 2" from inside the appendix. Options: `prefix`, `numbering`, and any `beautitled-setup` option for a look of their own; `appendix-prefix` and `appendix-numbering` in `beautitled-setup`; the language presets set the appendix word. Documents without an appendix render identically.
 
 ### [0.4.0] - 2026-12-08
 
