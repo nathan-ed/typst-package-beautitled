@@ -177,6 +177,9 @@
   subsection-size: 12pt,
   subsubsection-size: 11pt,
 
+  // Sticky headings
+  sticky-headings: true,
+
   // Numbering
   enable-parts: false,  // Native = Heading becomes a part when enabled
   show-part-number: true,
@@ -264,6 +267,7 @@
   section-size: none,
   subsection-size: none,
   subsubsection-size: none,
+  sticky-headings: none,
   enable-parts: none,
   show-part-number: none,
   show-chapter-number: none,
@@ -344,6 +348,7 @@
     if section-size != none { new.section-size = section-size }
     if subsection-size != none { new.subsection-size = subsection-size }
     if subsubsection-size != none { new.subsubsection-size = subsubsection-size }
+    if sticky-headings != none { new.sticky-headings = sticky-headings }
     if enable-parts != none { new.enable-parts = enable-parts }
     if show-part-number != none { new.show-part-number = show-part-number }
     if show-chapter-number != none { new.show-chapter-number = show-chapter-number }

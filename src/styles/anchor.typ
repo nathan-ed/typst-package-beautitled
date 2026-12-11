@@ -40,6 +40,7 @@
         below: 0pt,
         stroke: (left: 1.4pt + accent),
         inset: (left: 1.1em, y: 0.12em),
+        sticky: cfg.sticky-headings,
       )[
         #if show-num [
           #text(size: 8.5pt, weight: "semibold", fill: accent, tracking: 0.13em)[
@@ -56,7 +57,7 @@
     let primary = cfg.primary-color
     let accent = cfg.accent-color
     heading-face(cfg)[
-      #block(width: 100%, stroke: (left: 0.9pt + accent), inset: (left: 0.72em, y: 0.08em))[
+      #block(width: 100%, stroke: (left: 0.9pt + accent), inset: (left: 0.72em, y: 0.08em), sticky: cfg.sticky-headings)[
         #text(size: cfg.section-size, weight: "semibold", fill: primary)[
           #if show-num [
             #text(size: 0.72em, weight: "semibold", fill: accent)[
@@ -74,14 +75,16 @@
     let primary = cfg.primary-color
     let secondary = cfg.secondary-color
     heading-face(cfg)[
-      #text(size: cfg.subsection-size, weight: "medium", fill: primary)[
-        #if show-num [
-          #text(size: 0.8em, weight: "semibold", fill: secondary)[
-            #subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)])
-          ]
-          #h(number-gap(cfg, "subsection", 0.6em))
+      #block(sticky: cfg.sticky-headings)[
+        #text(size: cfg.subsection-size, weight: "medium", fill: primary)[
+              #if show-num [
+                #text(size: 0.8em, weight: "semibold", fill: secondary)[
+                  #subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)])
+                ]
+                #h(number-gap(cfg, "subsection", 0.6em))
+              ]
+              #title
         ]
-        #title
       ]
     ]
   },
@@ -90,14 +93,16 @@
     let primary = cfg.primary-color
     let secondary = cfg.secondary-color
     heading-face(cfg)[
-      #text(size: cfg.subsubsection-size, weight: "medium", fill: primary)[
-        #if show-num [
-          #text(fill: secondary)[
-            #subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])
+      #block(sticky: cfg.sticky-headings)[
+        #text(size: cfg.subsubsection-size, weight: "medium", fill: primary)[
+          #if show-num [
+            #text(fill: secondary)[
+              #subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])
+            ]
+            #h(number-gap(cfg, "subsubsection", 0.5em))
           ]
-          #h(number-gap(cfg, "subsubsection", 0.5em))
+          #title
         ]
-        #title
       ]
     ]
   },

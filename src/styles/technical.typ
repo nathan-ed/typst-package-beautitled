@@ -35,7 +35,14 @@
     let primary = cfg.primary-color
     let secondary = cfg.secondary-color
 
-    block(width: 100%, above: 0pt, below: 0pt, stroke: (left: 1.5pt + primary, bottom: 0.5pt + secondary), inset: (left: 1em, bottom: 0.5em, y: 0.5em))[
+    block(
+      width: 100%,
+      above: 0pt,
+      below: 0pt,
+      stroke: (left: 1.5pt + primary, bottom: 0.5pt + secondary),
+      inset: (left: 1em, bottom: 0.5em, y: 0.5em),
+      sticky: cfg.sticky-headings,
+    )[
       #if show-num [
         #text(size: 9pt, fill: secondary, tracking: 0.1em)[#upper(cfg.chapter-prefix)]
         #h(0.3em)
@@ -50,34 +57,38 @@
     let primary = cfg.primary-color
     let secondary = cfg.secondary-color
 
-    grid(
-      columns: (auto, 1fr),
-      column-gutter: number-gap(cfg, "section", 0.6em),
-      row-gutter: 0.6em,
-      align: horizon,
-      [
-        #if show-num [
-          #box(stroke: 0.8pt + primary, inset: (x: 0.4em, y: 0.2em))[
-            #text(size: 10pt, weight: "bold", fill: primary)[#section-number(ch-num, sec-num, cfg, fallback: (_numbers(cfg).section)(ch-num, sec-num))]
+    block(sticky: cfg.sticky-headings)[
+      #grid(
+        columns: (auto, 1fr),
+        column-gutter: number-gap(cfg, "section", 0.6em),
+        row-gutter: 0.6em,
+        align: horizon,
+        [
+          #if show-num [
+            #box(stroke: 0.8pt + primary, inset: (x: 0.4em, y: 0.2em))[
+              #text(size: 10pt, weight: "bold", fill: primary)[#section-number(ch-num, sec-num, cfg, fallback: (_numbers(cfg).section)(ch-num, sec-num))]
+            ]
           ]
-        ]
-      ],
-      text(size: cfg.section-size, weight: "bold", fill: primary)[#title],
-    )
-    v(-0.2em)
-    line(length: 100%, stroke: (paint: secondary, thickness: 0.5pt, dash: "dotted"))
+        ],
+        text(size: cfg.section-size, weight: "bold", fill: primary)[#title],
+      )
+      #v(-0.2em)
+      #line(length: 100%, stroke: (paint: secondary, thickness: 0.5pt, dash: "dotted"))
+    ]
   },
 
   subsection: (title, ch-num, sec-num, subsec-num, cfg, show-num) => {
     let primary = cfg.primary-color
     let secondary = cfg.secondary-color
 
-    text(size: cfg.subsection-size, weight: "bold", fill: primary)[
-      #if show-num [
-        #text(size: 9pt, fill: secondary)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: (_numbers(cfg).subsection)(ch-num, sec-num, subsec-num))]
-        #h(number-gap(cfg, "subsection", 0.5em))
+    block(sticky: cfg.sticky-headings)[
+      #text(size: cfg.subsection-size, weight: "bold", fill: primary)[
+        #if show-num [
+          #text(size: 9pt, fill: secondary)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: (_numbers(cfg).subsection)(ch-num, sec-num, subsec-num))]
+          #h(number-gap(cfg, "subsection", 0.5em))
+        ]
+        #title
       ]
-      #title
     ]
   },
 
@@ -85,10 +96,12 @@
     let primary = cfg.primary-color
     let secondary = cfg.secondary-color
 
-    pad(left: 0.8em)[
-      #text(size: cfg.subsubsection-size, weight: "semibold", fill: primary)[
-        #if show-num [#text(size: 9pt, fill: secondary)[#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])]#h(number-gap(cfg, "subsubsection", 0.4em))]
-        #title
+    block(sticky: cfg.sticky-headings)[
+      #pad(left: 0.8em)[
+        #text(size: cfg.subsubsection-size, weight: "semibold", fill: primary)[
+          #if show-num [#text(size: 9pt, fill: secondary)[#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])]#h(number-gap(cfg, "subsubsection", 0.4em))]
+          #title
+        ]
       ]
     ]
   },
