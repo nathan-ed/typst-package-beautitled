@@ -20,7 +20,7 @@
     let accent = cfg.accent-color
     let secondary = cfg.secondary-color
 
-    block(width: 100%, above: 0pt, below: 0pt)[
+    block(width: 100%, above: 0pt, below: 0pt, sticky: cfg.sticky-headings)[
       #if show-num [
         #text(size: 84pt, weight: "bold", fill: secondary.lighten(65%))[#part-number(num, cfg)]
         #v(-2.6em)
@@ -38,7 +38,7 @@
     let accent = cfg.accent-color
     let secondary = cfg.secondary-color
 
-    block(width: 100%, above: 0pt, below: 0pt)[
+    block(width: 100%, above: 0pt, below: 0pt, sticky: cfg.sticky-headings)[
       #if show-num [
         #text(size: 72pt, weight: "bold", fill: secondary.lighten(60%))[#chapter-number(num, cfg, fallback: [#numbering("01", num)])]
         #v(-2.5em)
@@ -56,7 +56,7 @@
     let accent = cfg.accent-color
     let secondary = cfg.secondary-color
 
-    block(width: 100%, above: 0pt, below: 0pt)[
+    block(width: 100%, above: 0pt, below: 0pt, sticky: cfg.sticky-headings)[
       #if show-num [
         #text(size: 9pt, fill: accent, weight: "bold", tracking: 0.1em)[#upper(cfg.section-prefix) #section-number(ch-num, sec-num, cfg, fallback: [#sec-num])]
         #v(0.1em)
@@ -75,29 +75,33 @@
     let primary = cfg.primary-color
     let secondary = cfg.secondary-color
 
-    grid(
-      columns: (auto, 1fr),
-      column-gutter: number-gap(cfg, "subsection", 0.5em),
-      row-gutter: 0.5em,
-      align: (center + top, left + horizon),
-      [
-        #if show-num [
-          #text(size: 18pt, weight: "bold", fill: secondary)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: (_numbers.subsection)(ch-num, sec-num, subsec-num))]
-        ] else [
-          #text(size: 12pt, fill: cfg.accent-color)[■]
-        ]
-      ],
-      text(size: cfg.subsection-size, weight: "bold", fill: primary)[#title],
-    )
+    block(sticky: cfg.sticky-headings)[
+      #grid(
+        columns: (auto, 1fr),
+        column-gutter: number-gap(cfg, "subsection", 0.5em),
+        row-gutter: 0.5em,
+        align: (center + top, left + horizon),
+        [
+          #if show-num [
+            #text(size: 18pt, weight: "bold", fill: secondary)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: (_numbers.subsection)(ch-num, sec-num, subsec-num))]
+          ] else [
+            #text(size: 12pt, fill: cfg.accent-color)[■]
+          ]
+        ],
+        text(size: cfg.subsection-size, weight: "bold", fill: primary)[#title],
+      )
+    ]
   },
 
   subsubsection: (title, ch-num, sec-num, subsec-num, subsubsec-num, cfg, show-num) => {
     let primary = cfg.primary-color
     let accent = cfg.accent-color
-    text(size: cfg.subsubsection-size, fill: primary)[
-      #text(weight: "bold", fill: accent)[▸]#h(0.2em)
-      #if show-num [#text(fill: cfg.secondary-color)[#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])]#h(number-gap(cfg, "subsubsection", 0.3em))]
-      #text(weight: "semibold")[#title]
+    block(sticky: cfg.sticky-headings)[
+      #text(size: cfg.subsubsection-size, fill: primary)[
+        #text(weight: "bold", fill: accent)[▸]#h(0.2em)
+        #if show-num [#text(fill: cfg.secondary-color)[#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])]#h(number-gap(cfg, "subsubsection", 0.3em))]
+        #text(weight: "semibold")[#title]
+      ]
     ]
   },
 )

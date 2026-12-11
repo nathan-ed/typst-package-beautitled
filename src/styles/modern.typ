@@ -26,7 +26,7 @@
     let primary = cfg.primary-color
     let accent = cfg.accent-color
 
-    block(width: 100%, above: 0pt, below: 0pt)[
+    block(width: 100%, above: 0pt, below: 0pt, sticky: cfg.sticky-headings)[
       #if show-num [
         #text(size: 12pt, fill: accent, weight: "bold")[#chapter-number(num, cfg, fallback: [#numbering("01", num)])]
         #h(number-gap(cfg, "chapter", 0.5em))
@@ -43,7 +43,7 @@
     let primary = cfg.primary-color
     let accent = cfg.accent-color
 
-    block(width: 100%, above: 0pt, below: 0pt)[
+    block(width: 100%, above: 0pt, below: 0pt, sticky: cfg.sticky-headings)[
       #box(width: 4pt, height: 4pt, fill: accent)
       #h(0.5em)
       #text(size: cfg.section-size, weight: "bold", fill: primary)[
@@ -56,18 +56,22 @@
   subsection: (title, ch-num, sec-num, subsec-num, cfg, show-num) => {
     let primary = cfg.primary-color
     let accent = cfg.accent-color
-    text(size: cfg.subsection-size, weight: "semibold", fill: primary)[
-      #if show-num [#text(fill: accent)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)])]#h(number-gap(cfg, "subsection", 0.4em))]
-      #title
+    block(sticky: cfg.sticky-headings)[
+      #text(size: cfg.subsection-size, weight: "semibold", fill: primary)[
+        #if show-num [#text(fill: accent)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)])]#h(number-gap(cfg, "subsection", 0.4em))]
+        #title
+      ]
     ]
   },
 
   subsubsection: (title, ch-num, sec-num, subsec-num, subsubsec-num, cfg, show-num) => {
     let primary = cfg.primary-color
     let secondary = cfg.secondary-color
-    text(size: cfg.subsubsection-size, weight: "medium", fill: primary)[
-      #if show-num [#text(fill: secondary)[#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])]#h(number-gap(cfg, "subsubsection", 0.3em))]
-      #title
+    block(sticky: cfg.sticky-headings)[
+      #text(size: cfg.subsubsection-size, weight: "medium", fill: primary)[
+        #if show-num [#text(fill: secondary)[#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])]#h(number-gap(cfg, "subsubsection", 0.3em))]
+        #title
+      ]
     ]
   },
 )

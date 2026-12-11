@@ -45,7 +45,7 @@
     let primary = cfg.primary-color
     let secondary = cfg.secondary-color
 
-    block(width: 100%, above: 0pt, below: 0pt)[
+    block(width: 100%, above: 0pt, below: 0pt, sticky: cfg.sticky-headings)[
       #align(center)[
         #text(size: 8pt, fill: secondary)[✦ ✦ ✦]
         #v(0.4em)
@@ -68,7 +68,7 @@
     let primary = cfg.primary-color
     let secondary = cfg.secondary-color
 
-    block(width: 100%, above: 0pt, below: 0pt)[
+    block(width: 100%, above: 0pt, below: 0pt, sticky: cfg.sticky-headings)[
       #align(center)[
         #text(size: 8pt, fill: secondary)[§]
         #h(0.2em)
@@ -87,10 +87,12 @@
     let primary = cfg.primary-color
     let secondary = cfg.secondary-color
 
-    text(fill: primary)[
-      #text(size: 8pt, fill: secondary)[❧]#h(0.3em)
-      #if show-num [#text(size: 10pt, style: "italic", fill: secondary)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#(_numbers.subsection)(ch-num, sec-num, subsec-num).])]#h(number-gap(cfg, "subsection", 0.2em))]
-      #text(size: cfg.subsection-size, style: "italic")[#title]
+    block(sticky: cfg.sticky-headings)[
+      #text(fill: primary)[
+        #text(size: 8pt, fill: secondary)[❧]#h(0.3em)
+        #if show-num [#text(size: 10pt, style: "italic", fill: secondary)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#(_numbers.subsection)(ch-num, sec-num, subsec-num).])]#h(number-gap(cfg, "subsection", 0.2em))]
+        #text(size: cfg.subsection-size, style: "italic")[#title]
+      ]
     ]
   },
 
@@ -98,10 +100,12 @@
     let primary = cfg.primary-color
     let secondary = cfg.secondary-color
 
-    pad(left: 1em)[
-      #text(size: cfg.subsubsection-size, style: "italic", fill: primary)[
-        #if show-num [#text(fill: secondary)[(#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: (_numbers.subsubsection)(ch-num, sec-num, subsec-num, subsubsec-num)))]#h(number-gap(cfg, "subsubsection", 0.2em))]
-        #title
+    block(sticky: cfg.sticky-headings)[
+      #pad(left: 1em)[
+        #text(size: cfg.subsubsection-size, style: "italic", fill: primary)[
+          #if show-num [#text(fill: secondary)[(#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: (_numbers.subsubsection)(ch-num, sec-num, subsec-num, subsubsec-num)))]#h(number-gap(cfg, "subsubsection", 0.2em))]
+          #title
+        ]
       ]
     ]
   },
