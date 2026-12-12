@@ -147,5 +147,7 @@ for run in academic-sec academic-sub titled-sub clean-chap terrace-subsub vintag
   expect sticky "CHK-sticky-$run" "0"
 done
 expect sticky CHK-sticky-off "orphaned"
+# Sticky titles keep the spacing of the non-sticky ones in every style
+expect sticky CHK-sticky-spacing "same"
 
 exit $fail

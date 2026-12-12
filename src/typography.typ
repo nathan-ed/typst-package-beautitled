@@ -139,32 +139,34 @@
 }
 
 // Keeps a title on the same page as the text that follows it
-// (sticky-headings). Call it inside the title's text(...), so that the
-// spacing resolves at the title's size.
+// (sticky-headings). Call it inside the title's text(...).
 //
 // Only a block can be sticky, but an inline title is a paragraph, and Typst
 // spaces paragraphs and blocks differently: next to a block (a chapter title,
 // a list, an equation) the block's own spacing is used and paragraph spacing
-// is dropped. An empty, zero-height paragraph in front of the block keeps that
-// behaviour above the title, so the title starts exactly where it used to.
-// Below it, the block takes the paragraph spacing: the same as before when
-// text follows, and the larger of the two spacings when a block follows.
-// (An empty paragraph there too would break the sticky chain.)
+// is dropped. The title therefore goes in a block with no spacing of its own,
+// between two empty paragraphs of no height, at the title's size: they space
+// the title exactly as the paragraph it used to be. Holding nothing visible,
+// they do not break the sticky chain, so the title still moves with the text
+// below it.
 //
 // The hidden heading goes right before the block: when the title moves to the
 // next page, it moves with it, and the TOC, bookmarks and running headers give
 // the page the title is on.
 //
 // With sticky-headings: false the title is left as it is.
+#let _spacing-strut = text(top-edge: 0pt, bottom-edge: 0pt, h(0pt))
+
 #let sticky-title(cfg, body) = {
   if cfg.at("sticky-headings", default: true) {
     _anchor-mark
-    context {
-      text(top-edge: 0pt, bottom-edge: 0pt, box())
-      parbreak()
-      cfg.at("_btl-anchor", default: none)
-      block(sticky: true, above: 0pt, below: par.spacing, body)
-    }
+    _spacing-strut
+    parbreak()
+    cfg.at("_btl-anchor", default: none)
+    block(sticky: true, above: 0pt, below: 0pt, body)
+    parbreak()
+    _spacing-strut
+    parbreak()
   } else {
     body
   }

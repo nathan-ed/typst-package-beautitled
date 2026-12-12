@@ -37,7 +37,45 @@
   }
 }
 
+// Spacing: sticky titles sit exactly where non-sticky ones do (which is
+// where beautitled 0.5.0 put them), in every style, whatever comes before and
+// after them: text, a list, an equation, another title, a chapter title.
+#let y-mark(key) = context [#metadata((key: key, y: here().position().y))<btl-y>]
+// On pages of auto height, so that no page break gets in the way.
+#set page(height: auto)
+#for st in beautitled-styles.keys() {
+  for sticky in (false, true) {
+    pagebreak()
+    beautitled-setup(style: st, chapter-pagebreak: false, sticky-headings: sticky)
+    let k = st + "-" + repr(sticky)
+    heading(level: 1)[Chap]
+    heading(level: 2)[Sec]
+    [#y-mark(k) Text.]
+    heading(level: 3)[Sub]
+    [- #y-mark(k) item]
+    heading(level: 4)[Subsub]
+    [$ #y-mark(k) x = y $]
+    heading(level: 3)[Empty]
+    heading(level: 4)[Empty]
+    heading(level: 2)[Next]
+    [#y-mark(k) Text.]
+    section[Direct]
+    subsection[Direct]
+    [#y-mark(k) Text.]
+  }
+}
+
 #pagebreak()
+#context {
+  let ys = query(<btl-y>).map(m => m.value)
+  let moved = beautitled-styles.keys().filter(st => {
+    let off = ys.filter(m => m.key == st + "-false").map(m => m.y)
+    let on = ys.filter(m => m.key == st + "-true").map(m => m.y)
+    off != on
+  })
+  [CHK-sticky-spacing: #if moved == () [same] else [moved in #moved.join(", ")]]
+  parbreak()
+}
 #context {
   let titles = query(heading).filter(h => (
     h.has("label") and str(h.label) == "_btl-internal" and repr(h.body).contains("Trial")
