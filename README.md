@@ -1,6 +1,6 @@
 # beautitled
 
-[![beautitled on Typst Universe](https://img.shields.io/badge/Typst_Universe-v._0.5.0-239dad?labelColor=eee)](https://typst.app/universe/package/beautitled)
+[![beautitled on Typst Universe](https://img.shields.io/badge/Typst_Universe-v._0.5.1-239dad?labelColor=eee)](https://typst.app/universe/package/beautitled)
 [![Full package manual as PDF](https://img.shields.io/badge/Manual-pdf-333333?labelColor=eee)](https://github.com/nathan-ed/typst-package-beautitled/blob/cd5ac51700e2d11c7d80d37b825638603213e1ca/docs/manual.pdf)
 [![Distributed under the MIT license](https://img.shields.io/badge/License-MIT-333333?labelColor=eee)](LICENSE)
 
@@ -24,7 +24,7 @@ Sleek, print-friendly heading styles for chapters, sections, parts, and tables o
 ## Quick Start
 
 ```typst
-#import "@preview/beautitled:0.5.0": *
+#import "@preview/beautitled:0.5.1": *
 
 #beautitled-setup(style: "anchor")
 #show: beautitled-init
@@ -444,6 +444,14 @@ as a TOC title in the current style instead of becoming a numbered chapter.
 ```
 
 ## Changelog
+
+### [0.5.1] - 2026-12-12
+
+#### Added
+- **Sticky headings** (contributed by Vadim Zyamalov, [#8](https://github.com/nathan-ed/typst-package-beautitled/pull/8)): a chapter, section, subsection or subsubsection title no longer ends a page with its text on the next one; it moves to the next page with that text, in every style, with `= Heading` markup and with `#section[...]` calls alike. Titles keep exactly the spacing they had. `sticky-headings: false` turns it off.
+
+#### Fixed
+- With direct calls (`#section[...]`), the table of contents, PDF bookmarks and running headers could give the page before the one a title starts.
 
 ### [0.5.0] - 2026-12-09
 

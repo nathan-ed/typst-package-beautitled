@@ -5,7 +5,7 @@
 // ============================================================================
 
 // Import all styles
-#import "typography.typ": heading-face, colon-space, part-number, chapter-number, chapter-tag, section-number, subsection-number, subsubsection-number, sticky-title, _with-anchor, _carries-anchor
+#import "typography.typ": heading-face, colon-space, part-number, chapter-number, chapter-tag, section-number, subsection-number, subsubsection-number, _sticky-title, _with-anchor, _carries-anchor
 #import "styles/titled.typ": style-titled
 #import "styles/classic.typ": style-classic
 #import "styles/modern.typ": style-modern
@@ -724,7 +724,7 @@
     } else {
       { show heading: none; [#heading(level: outline-level, outlined: true, bookmarked: true, outline-title) <_btl-internal>] }
     }
-    // A title made sticky by sticky-title emits the heading itself (see there).
+    // A title made sticky by _sticky-title emits the heading itself (see there).
     let rendered = (style.chapter)(title, num, _with-anchor(cfg, anchor), show-num)
     if not _carries-anchor(rendered) { anchor }
 
@@ -861,7 +861,7 @@
     let rendered = if "subsubsection" in style {
       (style.subsubsection)(title, ch-num, sec-num, subsec-num, subsubsec-num, style-cfg, show-num)
     } else {
-      text(weight: "semibold", size: 10pt, sticky-title(style-cfg)[
+      text(weight: "semibold", size: 10pt, _sticky-title(style-cfg)[
         #if show-num [#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#_numsep#str(subsec-num)#_numsep#str(subsubsec-num)]) #h(0.4em)]
         #title
       ])

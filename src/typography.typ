@@ -117,7 +117,7 @@
 }
 
 // The hidden heading of a title (TOC entry, bookmark, running headers), handed
-// to the style through its config so that sticky-title can place it.
+// to the style through its config so that _sticky-title can place it.
 #let _with-anchor(cfg, anchor) = {
   let new = cfg
   new.insert("_btl-anchor", anchor)
@@ -126,7 +126,7 @@
 
 #let _anchor-mark = metadata("_btl-sticky-title")
 
-// Whether a rendered title already holds its hidden heading (sticky-title
+// Whether a rendered title already holds its hidden heading (_sticky-title
 // placed it). Otherwise the heading function emits it before the title.
 #let _carries-anchor(it) = {
   if type(it) != content { return false }
@@ -157,7 +157,7 @@
 // With sticky-headings: false the title is left as it is.
 #let _spacing-strut = text(top-edge: 0pt, bottom-edge: 0pt, h(0pt))
 
-#let sticky-title(cfg, body) = {
+#let _sticky-title(cfg, body) = {
   if cfg.at("sticky-headings", default: true) {
     _anchor-mark
     _spacing-strut

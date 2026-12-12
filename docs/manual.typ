@@ -1,6 +1,6 @@
 // beautitled - User Manual
 // ============================================================================
-#import "@preview/beautitled:0.5.0": *
+#import "@preview/beautitled:0.5.1": *
 
 #set page(margin: 2.5cm)
 #set text(font: "Linux Libertine", size: 11pt)
@@ -18,7 +18,7 @@
   #v(0.5em)
   #text(size: 16pt, fill: gray)[User Manual]
   #v(0.3em)
-  #text(size: 11pt, fill: gray)[Version 0.5.0]
+  #text(size: 11pt, fill: gray)[Version 0.5.1]
   #v(0.5em)
   #text(size: 11pt)[Nathan Scheinmann]
 ]
@@ -53,13 +53,13 @@
 == Installation
 
 ```typst
-#import "@preview/beautitled:0.5.0": *
+#import "@preview/beautitled:0.5.1": *
 ```
 
 == Basic Usage
 
 ```typst
-#import "@preview/beautitled:0.5.0": *
+#import "@preview/beautitled:0.5.1": *
 
 #beautitled-setup(style: "anchor")
 #show: beautitled-init
@@ -753,7 +753,7 @@ beautitled includes several presets for common configurations. Presets are calle
 == Complete Example
 
 ```typst
-#import "@preview/beautitled:0.5.0": *
+#import "@preview/beautitled:0.5.1": *
 
 // 1. Choose a style
 #beautitled-setup(style: "scholarly")
@@ -877,7 +877,7 @@ The helper is exported from the package for cases where you want consistent
 colon spacing in your own content:
 
 ```typst
-#import "@preview/beautitled:0.5.0": colon-space
+#import "@preview/beautitled:0.5.1": colon-space
 
 Question#colon-space(): Why?
 ```
@@ -916,6 +916,10 @@ beautitled keeps the native `counter(heading)` synchronized with its internal co
 
 // ============================================================================
 = Changelog
+
+== Version 0.5.1
+- Sticky headings (contributed by Vadim Zyamalov): a title no longer ends a page away from its text; it moves to the next page with it, in every style, with markup and direct calls. Titles keep their spacing. `sticky-headings: false` turns it off
+- Fixed: with direct calls, the table of contents, bookmarks and running headers could give the page before the title's
 
 == Version 0.5.0
 - New `beautitled-appendix()`: the chapters that follow are numbered A, B, C under the appendix word ("Annexe A", "Appendix A") in headings, the table of contents, running headers and references; sections read A.1 where the style shows the chapter in section numbers

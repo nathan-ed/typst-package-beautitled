@@ -4,7 +4,7 @@
 // PRINT-FRIENDLY: thin borders, no fills
 // ============================================================================
 
-#import "../typography.typ": chapter-tag, number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number, sticky-title
+#import "../typography.typ": chapter-tag, number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number, _sticky-title
 
 // Bare numbers as this style prints them (see _default-numbers in lib.typ).
 // The renderers below and beautitled-ref both use them.
@@ -81,7 +81,7 @@
     let primary = cfg.primary-color
     let secondary = cfg.secondary-color
 
-    text(size: cfg.subsection-size, weight: "bold", fill: primary, sticky-title(cfg)[
+    text(size: cfg.subsection-size, weight: "bold", fill: primary, _sticky-title(cfg)[
       #if show-num [
         #text(size: 9pt, fill: secondary)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: (_numbers(cfg).subsection)(ch-num, sec-num, subsec-num))]
         #h(number-gap(cfg, "subsection", 0.5em))

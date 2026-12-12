@@ -4,7 +4,7 @@
 // PRINT-FRIENDLY: type-led, with only two fine rules.
 // ============================================================================
 
-#import "../typography.typ": number-gap, heading-face, part-number, chapter-number, section-number, subsection-number, subsubsection-number, sticky-title
+#import "../typography.typ": number-gap, heading-face, part-number, chapter-number, section-number, subsection-number, subsubsection-number, _sticky-title
 
 #let style-folio = (
   part: (title, num, cfg, show-num) => {
@@ -88,7 +88,7 @@
     let secondary = cfg.secondary-color
 
     heading-face(cfg)[
-      #text(size: cfg.subsection-size, weight: "medium", fill: primary, sticky-title(cfg)[
+      #text(size: cfg.subsection-size, weight: "medium", fill: primary, _sticky-title(cfg)[
         #if show-num [
           #text(size: 0.82em, fill: secondary)[
             #subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)])
@@ -105,7 +105,7 @@
     let secondary = cfg.secondary-color
 
     heading-face(cfg)[
-      #text(size: cfg.subsubsection-size, style: "italic", fill: primary, sticky-title(cfg)[
+      #text(size: cfg.subsubsection-size, style: "italic", fill: primary, _sticky-title(cfg)[
         #if show-num [
           #text(style: "normal", fill: secondary)[
             #subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])
