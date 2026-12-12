@@ -67,7 +67,7 @@
     let primary = cfg.primary-color
 
     block(sticky: cfg.sticky-headings)[
-      text(size: cfg.subsubsection-size, style: "italic", fill: primary)[
+      #text(size: cfg.subsubsection-size, style: "italic", fill: primary)[
         #if show-num [#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])#h(number-gap(cfg, "subsubsection", 0.4em))]
         #title
       ]
