@@ -4,7 +4,7 @@
 // PRINT-FRIENDLY: thin rules, classic typography
 // ============================================================================
 
-#import "../typography.typ": number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number
+#import "../typography.typ": number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number, sticky-title
 
 // Bare numbers as this style prints them (see _default-numbers in lib.typ).
 // The renderers below and beautitled-ref both use them.
@@ -70,22 +70,18 @@
   subsection: (title, ch-num, sec-num, subsec-num, cfg, show-num) => {
     let primary = cfg.primary-color
 
-    block(sticky: cfg.sticky-headings)[
-      #text(size: cfg.subsection-size, weight: "semibold", fill: primary)[
-        #if show-num [#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)])#h(number-gap(cfg, "subsection", 0.5em))]
-        #title
-      ]
-    ]
+    text(size: cfg.subsection-size, weight: "semibold", fill: primary, sticky-title(cfg)[
+      #if show-num [#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)])#h(number-gap(cfg, "subsection", 0.5em))]
+      #title
+    ])
   },
 
   subsubsection: (title, ch-num, sec-num, subsec-num, subsubsec-num, cfg, show-num) => {
     let primary = cfg.primary-color
 
-    block(sticky: cfg.sticky-headings)[
-      #text(size: cfg.subsubsection-size, weight: "medium", style: "italic", fill: primary)[
-        #if show-num [#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])#h(number-gap(cfg, "subsubsection", 0.4em))]
-        #title
-      ]
-    ]
+    text(size: cfg.subsubsection-size, weight: "medium", style: "italic", fill: primary, sticky-title(cfg)[
+      #if show-num [#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])#h(number-gap(cfg, "subsubsection", 0.4em))]
+      #title
+    ])
   },
 )

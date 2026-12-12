@@ -4,7 +4,7 @@
 // PRINT-FRIENDLY: minimal ink, clear hierarchy
 // ============================================================================
 
-#import "../typography.typ": number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number
+#import "../typography.typ": number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number, sticky-title
 
 #let style-creative = (
   part: (title, num, cfg, show-num) => {
@@ -102,12 +102,10 @@
   subsubsection: (title, ch-num, sec-num, subsec-num, subsubsec-num, cfg, show-num) => {
     let primary = cfg.primary-color
     let secondary = cfg.secondary-color
-    block(sticky: cfg.sticky-headings)[
-      #text(size: cfg.subsubsection-size, fill: primary)[
-        #text(fill: cfg.accent-color)[→]#h(0.2em)
-        #if show-num [#text(fill: secondary)[#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])]#h(number-gap(cfg, "subsubsection", 0.2em))]
-        #text(weight: "medium")[#title]
-      ]
-    ]
+    text(size: cfg.subsubsection-size, fill: primary, sticky-title(cfg)[
+      #text(fill: cfg.accent-color)[→]#h(0.2em)
+      #if show-num [#text(fill: secondary)[#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])]#h(number-gap(cfg, "subsubsection", 0.2em))]
+      #text(weight: "medium")[#title]
+    ])
   },
 )

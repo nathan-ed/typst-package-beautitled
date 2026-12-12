@@ -159,6 +159,7 @@ All configuration is done through the `beautitled-setup` function. You can call 
   [`section-size`], [`14pt`], [Font size for section titles],
   [`subsection-size`], [`12pt`], [Font size for subsection titles],
   [`subsubsection-size`], [`11pt`], [Font size for subsubsection titles],
+  [`sticky-headings`], [`true`], [Keep each chapter, section, subsection and subsubsection title on the same page as the text that follows it; `false` lets a title end a page],
 
   // Numbering
   [`enable-parts`], [`false`], [`false`: `= Heading` is a chapter; `true`: `= Heading` is a part and `== Heading` is a chapter],

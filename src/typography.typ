@@ -115,3 +115,57 @@
   let v = cfg.at(level + "-number-gap", default: auto)
   if v == auto { default } else { v }
 }
+
+// The hidden heading of a title (TOC entry, bookmark, running headers), handed
+// to the style through its config so that sticky-title can place it.
+#let _with-anchor(cfg, anchor) = {
+  let new = cfg
+  new.insert("_btl-anchor", anchor)
+  new
+}
+
+#let _anchor-mark = metadata("_btl-sticky-title")
+
+// Whether a rendered title already holds its hidden heading (sticky-title
+// placed it). Otherwise the heading function emits it before the title.
+#let _carries-anchor(it) = {
+  if type(it) != content { return false }
+  if it == _anchor-mark { return true }
+  let f = it.fields()
+  if "children" in f { return f.children.any(_carries-anchor) }
+  if "child" in f { return _carries-anchor(f.child) }
+  if "body" in f { return _carries-anchor(f.body) }
+  false
+}
+
+// Keeps a title on the same page as the text that follows it
+// (sticky-headings). Call it inside the title's text(...), so that the
+// spacing resolves at the title's size.
+//
+// Only a block can be sticky, but an inline title is a paragraph, and Typst
+// spaces paragraphs and blocks differently: next to a block (a chapter title,
+// a list, an equation) the block's own spacing is used and paragraph spacing
+// is dropped. An empty, zero-height paragraph in front of the block keeps that
+// behaviour above the title, so the title starts exactly where it used to.
+// Below it, the block takes the paragraph spacing: the same as before when
+// text follows, and the larger of the two spacings when a block follows.
+// (An empty paragraph there too would break the sticky chain.)
+//
+// The hidden heading goes right before the block: when the title moves to the
+// next page, it moves with it, and the TOC, bookmarks and running headers give
+// the page the title is on.
+//
+// With sticky-headings: false the title is left as it is.
+#let sticky-title(cfg, body) = {
+  if cfg.at("sticky-headings", default: true) {
+    _anchor-mark
+    context {
+      text(top-edge: 0pt, bottom-edge: 0pt, box())
+      parbreak()
+      cfg.at("_btl-anchor", default: none)
+      block(sticky: true, above: 0pt, below: par.spacing, body)
+    }
+  } else {
+    body
+  }
+}

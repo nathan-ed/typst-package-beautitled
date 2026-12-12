@@ -271,6 +271,9 @@ The original 19 style names and renderers are retained for output compatibility.
   subsection-size: 12pt,
   subsubsection-size: 11pt,
 
+  // Keep each title on the same page as the text that follows it
+  sticky-headings: true,
+
   // Numbering
   enable-parts: false,          // false: = Chapter, true: = Part and == Chapter
   show-part-number: true,

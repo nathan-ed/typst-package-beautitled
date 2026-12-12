@@ -5,7 +5,7 @@
 // ============================================================================
 
 // Import all styles
-#import "typography.typ": heading-face, colon-space, part-number, chapter-number, chapter-tag, section-number, subsection-number, subsubsection-number
+#import "typography.typ": heading-face, colon-space, part-number, chapter-number, chapter-tag, section-number, subsection-number, subsubsection-number, sticky-title, _with-anchor, _carries-anchor
 #import "styles/titled.typ": style-titled
 #import "styles/classic.typ": style-classic
 #import "styles/modern.typ": style-modern
@@ -716,16 +716,20 @@
 
     // When called from beautitled-init the heading goes in the normal content flow so
     // that hydra and query() see it at the correct page position (top of the new page
-    // right after the break, before any spacing). When used standalone, place(hide[…])
-    // keeps it invisible and out of flow.
-    if from-init {
+    // right after the break, before any spacing). When used standalone, a local
+    // show rule hides it; it stays in the flow (not placed) so that it moves to
+    // the next page together with a title that does.
+    let anchor = if from-init {
       [#heading(level: outline-level, outlined: true, bookmarked: true, outline-title) <_btl-internal>]
     } else {
-      place(hide[#heading(level: outline-level, outlined: true, bookmarked: true, outline-title) <_btl-internal>])
+      { show heading: none; [#heading(level: outline-level, outlined: true, bookmarked: true, outline-title) <_btl-internal>] }
     }
+    // A title made sticky by sticky-title emits the heading itself (see there).
+    let rendered = (style.chapter)(title, num, _with-anchor(cfg, anchor), show-num)
+    if not _carries-anchor(rendered) { anchor }
 
     v(cfg.chapter-above)
-    (style.chapter)(title, num, cfg, show-num)
+    rendered
 
     if label != none {
       _ref-marker(label, "chapter", show-num, title, from-init)
@@ -763,13 +767,15 @@
     } else { title }
     let outline-level = if cfg.enable-parts { 3 } else { 2 }
 
-    if from-init {
+    let anchor = if from-init {
       [#heading(level: outline-level, outlined: true, bookmarked: true, outline-title) <_btl-internal>]
     } else {
-      place(hide[#heading(level: outline-level, outlined: true, bookmarked: true, outline-title) <_btl-internal>])
+      { show heading: none; [#heading(level: outline-level, outlined: true, bookmarked: true, outline-title) <_btl-internal>] }
     }
+    let rendered = (style.section)(title, ch-num, sec-num, _with-anchor(cfg, anchor), show-num)
+    if not _carries-anchor(rendered) { anchor }
     v(cfg.section-above)
-    (style.section)(title, ch-num, sec-num, cfg, show-num)
+    rendered
     if label != none {
       _ref-marker(label, "section", show-num, title, from-init)
     }
@@ -804,13 +810,15 @@
     } else { title }
     let outline-level = if cfg.enable-parts { 4 } else { 3 }
 
-    if from-init {
+    let anchor = if from-init {
       [#heading(level: outline-level, outlined: cfg.toc-show-subsections, bookmarked: true, outline-title) <_btl-internal>]
     } else {
-      place(hide[#heading(level: outline-level, outlined: cfg.toc-show-subsections, bookmarked: true, outline-title) <_btl-internal>])
+      { show heading: none; [#heading(level: outline-level, outlined: cfg.toc-show-subsections, bookmarked: true, outline-title) <_btl-internal>] }
     }
+    let rendered = (style.subsection)(title, ch-num, sec-num, subsec-num, _with-anchor(cfg, anchor), show-num)
+    if not _carries-anchor(rendered) { anchor }
     v(cfg.subsection-above)
-    (style.subsection)(title, ch-num, sec-num, subsec-num, cfg, show-num)
+    rendered
     if label != none {
       _ref-marker(label, "subsection", show-num, title, from-init)
     }
@@ -844,20 +852,23 @@
     } else { title }
     let outline-level = if cfg.enable-parts { 5 } else { 4 }
 
-    if from-init {
+    let anchor = if from-init {
       [#heading(level: outline-level, outlined: false, bookmarked: true, outline-title) <_btl-internal>]
     } else {
-      place(hide[#heading(level: outline-level, outlined: false, bookmarked: true, outline-title) <_btl-internal>])
+      { show heading: none; [#heading(level: outline-level, outlined: false, bookmarked: true, outline-title) <_btl-internal>] }
     }
-    v(if cfg.subsubsection-above == auto { cfg.subsection-above } else { cfg.subsubsection-above })
-    if "subsubsection" in style {
-      (style.subsubsection)(title, ch-num, sec-num, subsec-num, subsubsec-num, cfg, show-num)
+    let style-cfg = _with-anchor(cfg, anchor)
+    let rendered = if "subsubsection" in style {
+      (style.subsubsection)(title, ch-num, sec-num, subsec-num, subsubsec-num, style-cfg, show-num)
     } else {
-      text(weight: "semibold", size: 10pt)[
+      text(weight: "semibold", size: 10pt, sticky-title(style-cfg)[
         #if show-num [#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#_numsep#str(subsec-num)#_numsep#str(subsubsec-num)]) #h(0.4em)]
         #title
-      ]
+      ])
     }
+    if not _carries-anchor(rendered) { anchor }
+    v(if cfg.subsubsection-above == auto { cfg.subsection-above } else { cfg.subsubsection-above })
+    rendered
     if label != none {
       _ref-marker(label, "subsubsection", show-num, title, from-init)
     }

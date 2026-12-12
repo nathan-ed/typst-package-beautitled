@@ -25,7 +25,7 @@ expect() { # expect <file> <CHK-name> <expected text>
   fi
 }
 
-for f in refs refs-parts options refs-styles spacing toc-title appendix appendix-parts; do
+for f in refs refs-parts options refs-styles spacing toc-title appendix appendix-parts sticky; do
   if ! typst compile --root . "tests/$f.typ" "$tmp/$f.pdf" 2>"$tmp/$f.err"; then
     echo "FAIL  $f.typ did not compile:"
     cat "$tmp/$f.err"
@@ -139,5 +139,13 @@ expect appendix-parts CHK-p-appsub  "Subsection A.1.1"
 expect appendix-parts CHK-p-back    "Section 2.2"
 expect appendix-parts CHK-p-short   "A."
 expect appendix-parts CHK-p-second  "Appendix B."
+
+# sticky-headings: no title ends a page away from its text, whatever the kind
+# of title (inline, block, chapter) or call (markup, #subsection[...]); the
+# control run with sticky-headings: false does orphan (tests/sticky.typ)
+for run in academic-sec academic-sub titled-sub clean-chap terrace-subsub vintage-subsub direct-sub; do
+  expect sticky "CHK-sticky-$run" "0"
+done
+expect sticky CHK-sticky-off "orphaned"
 
 exit $fail

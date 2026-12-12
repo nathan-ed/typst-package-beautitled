@@ -4,7 +4,7 @@
 // PRINT-FRIENDLY: thin lines and small symbols only
 // ============================================================================
 
-#import "../typography.typ": number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number
+#import "../typography.typ": number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number, sticky-title
 
 // Bare numbers as this style prints them (see _default-numbers in lib.typ).
 // The renderers below and beautitled-ref both use them.
@@ -79,23 +79,19 @@
   subsection: (title, ch-num, sec-num, subsec-num, cfg, show-num) => {
     let primary = cfg.primary-color
     let secondary = cfg.secondary-color
-    block(sticky: cfg.sticky-headings)[
-      #text(size: cfg.subsection-size, fill: primary)[
-        #text(fill: secondary)[§]#h(0.3em)
-        #if show-num [#text(style: "italic", fill: secondary)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)])]#h(number-gap(cfg, "subsection", 0.3em))]
-        #emph[#title]
-      ]
-    ]
+    text(size: cfg.subsection-size, fill: primary, sticky-title(cfg)[
+      #text(fill: secondary)[§]#h(0.3em)
+      #if show-num [#text(style: "italic", fill: secondary)[#subsection-number(ch-num, sec-num, subsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)])]#h(number-gap(cfg, "subsection", 0.3em))]
+      #emph[#title]
+    ])
   },
 
   subsubsection: (title, ch-num, sec-num, subsec-num, subsubsec-num, cfg, show-num) => {
     let primary = cfg.primary-color
     let secondary = cfg.secondary-color
-    block(sticky: cfg.sticky-headings)[
-      #text(size: cfg.subsubsection-size, style: "italic", fill: primary)[
-        #if show-num [#text(fill: secondary)[#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])]#h(number-gap(cfg, "subsubsection", 0.3em))]
-        #title
-      ]
-    ]
+    text(size: cfg.subsubsection-size, style: "italic", fill: primary, sticky-title(cfg)[
+      #if show-num [#text(fill: secondary)[#subsubsection-number(ch-num, sec-num, subsec-num, subsubsec-num, cfg, fallback: [#str(sec-num)#"\u{2060}.\u{2060}"#str(subsec-num)#"\u{2060}.\u{2060}"#str(subsubsec-num)])]#h(number-gap(cfg, "subsubsection", 0.3em))]
+      #title
+    ])
   },
 )
