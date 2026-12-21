@@ -5,7 +5,7 @@
 // Whitespace creates hierarchy; decoration is deliberately limited.
 // ============================================================================
 
-#import "../typography.typ": number-gap, heading-face, part-number, chapter-number, section-number, subsection-number, subsubsection-number, _sticky-title
+#import "../typography.typ": number-gap, heading-face, part-number, chapter-number, section-number, subsection-number, subsubsection-number, _sticky-title, _two-digits
 
 #let style-anchor = (
   part: (title, num, cfg, show-num) => {
@@ -44,7 +44,7 @@
       )[
         #if show-num [
           #text(size: 8.5pt, weight: "semibold", fill: accent, tracking: 0.13em)[
-            #upper(cfg.chapter-prefix) #chapter-number(num, cfg, fallback: [#numbering("01", num)])
+            #upper(cfg.chapter-prefix) #chapter-number(num, cfg, fallback: [#_two-digits(num)])
           ]
           #v(0.26em)
         ]

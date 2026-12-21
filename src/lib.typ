@@ -638,7 +638,7 @@
       if label != none {
         _ref-marker(label, "part", show-num, title, from-init)
       }
-      place(hide[#heading(level: 1, outlined: true, bookmarked: true, outline-title) <_btl-internal>])
+      place(hide[#heading(level: 1, numbering: heading.numbering, outlined: true, bookmarked: true, outline-title) <_btl-internal>])
     }
 
     if use-fullpage {
@@ -720,9 +720,9 @@
     // show rule hides it; it stays in the flow (not placed) so that it moves to
     // the next page together with a title that does.
     let anchor = if from-init {
-      [#heading(level: outline-level, outlined: true, bookmarked: true, outline-title) <_btl-internal>]
+      [#heading(level: outline-level, numbering: heading.numbering, outlined: true, bookmarked: true, outline-title) <_btl-internal>]
     } else {
-      { show heading: none; [#heading(level: outline-level, outlined: true, bookmarked: true, outline-title) <_btl-internal>] }
+      { show heading: none; [#heading(level: outline-level, numbering: heading.numbering, outlined: true, bookmarked: true, outline-title) <_btl-internal>] }
     }
     // A title made sticky by _sticky-title emits the heading itself (see there).
     let rendered = (style.chapter)(title, num, _with-anchor(cfg, anchor), show-num)
@@ -768,9 +768,9 @@
     let outline-level = if cfg.enable-parts { 3 } else { 2 }
 
     let anchor = if from-init {
-      [#heading(level: outline-level, outlined: true, bookmarked: true, outline-title) <_btl-internal>]
+      [#heading(level: outline-level, numbering: heading.numbering, outlined: true, bookmarked: true, outline-title) <_btl-internal>]
     } else {
-      { show heading: none; [#heading(level: outline-level, outlined: true, bookmarked: true, outline-title) <_btl-internal>] }
+      { show heading: none; [#heading(level: outline-level, numbering: heading.numbering, outlined: true, bookmarked: true, outline-title) <_btl-internal>] }
     }
     let rendered = (style.section)(title, ch-num, sec-num, _with-anchor(cfg, anchor), show-num)
     if not _carries-anchor(rendered) { anchor }
@@ -811,9 +811,9 @@
     let outline-level = if cfg.enable-parts { 4 } else { 3 }
 
     let anchor = if from-init {
-      [#heading(level: outline-level, outlined: cfg.toc-show-subsections, bookmarked: true, outline-title) <_btl-internal>]
+      [#heading(level: outline-level, numbering: heading.numbering, outlined: cfg.toc-show-subsections, bookmarked: true, outline-title) <_btl-internal>]
     } else {
-      { show heading: none; [#heading(level: outline-level, outlined: cfg.toc-show-subsections, bookmarked: true, outline-title) <_btl-internal>] }
+      { show heading: none; [#heading(level: outline-level, numbering: heading.numbering, outlined: cfg.toc-show-subsections, bookmarked: true, outline-title) <_btl-internal>] }
     }
     let rendered = (style.subsection)(title, ch-num, sec-num, subsec-num, _with-anchor(cfg, anchor), show-num)
     if not _carries-anchor(rendered) { anchor }
@@ -853,9 +853,9 @@
     let outline-level = if cfg.enable-parts { 5 } else { 4 }
 
     let anchor = if from-init {
-      [#heading(level: outline-level, outlined: false, bookmarked: true, outline-title) <_btl-internal>]
+      [#heading(level: outline-level, numbering: heading.numbering, outlined: false, bookmarked: true, outline-title) <_btl-internal>]
     } else {
-      { show heading: none; [#heading(level: outline-level, outlined: false, bookmarked: true, outline-title) <_btl-internal>] }
+      { show heading: none; [#heading(level: outline-level, numbering: heading.numbering, outlined: false, bookmarked: true, outline-title) <_btl-internal>] }
     }
     let style-cfg = _with-anchor(cfg, anchor)
     let rendered = if "subsubsection" in style {
@@ -1864,9 +1864,24 @@
   else { candidates.last().body }
 }
 
+/// Whether a chapter (or a part) starts on the current page. Needs a context.
+/// Lets a page header or footer stay bare on opening pages, as books do:
+///
+///   #set page(header: context if not beautitled-opening-page() [ ... ])
+#let beautitled-opening-page() = {
+  let current-page = here().page()
+  let chapter-level = if beautitled-config.get().enable-parts { 2 } else { 1 }
+  query(<_btl-internal>).any(h =>
+    h.func() == heading and h.level <= chapter-level and h.location().page() == current-page
+  )
+}
+
 // ============================================================================
 // Show Rule Initialization
 // ============================================================================
+
+// Marks the native headings that did not ask for `numbering: none`.
+#let _auto-numbering(..nums) = none
 
 #let beautitled-init(doc) = {
   // Transform native Typst headings to beautitled styled versions.
@@ -1882,16 +1897,35 @@
   // counter state as separate positional arguments (one per active level). We must only
   // decrement the component that matches the heading's level.
   show ref: beautitled-show-ref
+  // `= Title` and heading(numbering: none)[Title] both read `numbering: none`.
+  // An explicit argument wins over a show-set rule: after this one, only the
+  // explicit ones still read none, and they are drawn unnumbered.
+  show heading.where(level: 1, numbering: none): set heading(numbering: _auto-numbering)
+  show heading.where(level: 2, numbering: none): set heading(numbering: _auto-numbering)
+  show heading.where(level: 3, numbering: none): set heading(numbering: _auto-numbering)
+  show heading.where(level: 4, numbering: none): set heading(numbering: _auto-numbering)
+  show heading.where(level: 5, numbering: none): set heading(numbering: _auto-numbering)
   // A native #outline(...) (a list of figures, of tables, a plain table of
   // contents) brings its own title as a level-1 heading. Without this rule it
   // went through the interception below and became a numbered chapter: it
   // showed up in the table of contents and shifted every chapter number.
   // It is drawn as a TOC title instead, in the TOC style.
   show outline: it => {
+    show heading: set heading(numbering: none) // the title steps no counter
     show heading: h => context {
       let cfg = beautitled-config.get()
       let toc-renderer = get-toc-style(_toc-style-name(none, cfg), cfg)
       _toc-title(toc-renderer, cfg, h.body, center)
+    }
+    it
+  }
+  // The title of a #bibliography(...) is a level-1 heading too: with parts
+  // enabled it became a part of its own. It is an unnumbered chapter instead.
+  show bibliography: it => {
+    show heading.where(level: 1): h => context {
+      if h.has("label") and str(h.label) == "_btl-internal" { [] }
+      else if beautitled-config.get().enable-parts { chapter(h.body, numbered: false, from-init: true) }
+      else { h }
     }
     it
   }
@@ -1902,14 +1936,15 @@
       // The label stays on this original element (from-init: true keeps the
       // heading function from re-emitting it and making it ambiguous).
       let lbl = if it.has("label") { it.label } else { none }
+      let numbered = if it.numbering == none { false } else { auto }
       counter(heading).update((..args) => {
         let v = args.pos()
         (calc.max(0, v.at(0) - 1), ..v.slice(1))
       })
       context {
         let cfg = beautitled-config.get()
-        if cfg.enable-parts { part(it.body, label: lbl, from-init: true) }
-        else { chapter(it.body, label: lbl, from-init: true) }
+        if cfg.enable-parts { part(it.body, numbered: numbered, label: lbl, from-init: true) }
+        else { chapter(it.body, numbered: numbered, label: lbl, from-init: true) }
       }
     }
   }
@@ -1920,6 +1955,7 @@
       // The label stays on this original element (from-init: true keeps the
       // heading function from re-emitting it and making it ambiguous).
       let lbl = if it.has("label") { it.label } else { none }
+      let numbered = if it.numbering == none { false } else { auto }
       counter(heading).update((..args) => {
         let v = args.pos()
         if v.len() < 2 { return v }
@@ -1927,8 +1963,8 @@
       })
       context {
         let cfg = beautitled-config.get()
-        if cfg.enable-parts { chapter(it.body, label: lbl, from-init: true) }
-        else { section(it.body, label: lbl, from-init: true) }
+        if cfg.enable-parts { chapter(it.body, numbered: numbered, label: lbl, from-init: true) }
+        else { section(it.body, numbered: numbered, label: lbl, from-init: true) }
       }
     }
   }
@@ -1939,6 +1975,7 @@
       // The label stays on this original element (from-init: true keeps the
       // heading function from re-emitting it and making it ambiguous).
       let lbl = if it.has("label") { it.label } else { none }
+      let numbered = if it.numbering == none { false } else { auto }
       counter(heading).update((..args) => {
         let v = args.pos()
         if v.len() < 3 { return v }
@@ -1946,8 +1983,8 @@
       })
       context {
         let cfg = beautitled-config.get()
-        if cfg.enable-parts { section(it.body, label: lbl, from-init: true) }
-        else { subsection(it.body, label: lbl, from-init: true) }
+        if cfg.enable-parts { section(it.body, numbered: numbered, label: lbl, from-init: true) }
+        else { subsection(it.body, numbered: numbered, label: lbl, from-init: true) }
       }
     }
   }
@@ -1958,6 +1995,7 @@
       // The label stays on this original element (from-init: true keeps the
       // heading function from re-emitting it and making it ambiguous).
       let lbl = if it.has("label") { it.label } else { none }
+      let numbered = if it.numbering == none { false } else { auto }
       counter(heading).update((..args) => {
         let v = args.pos()
         if v.len() < 4 { return v }
@@ -1965,8 +2003,8 @@
       })
       context {
         let cfg = beautitled-config.get()
-        if cfg.enable-parts { subsection(it.body, label: lbl, from-init: true) }
-        else { subsubsection(it.body, label: lbl, from-init: true) }
+        if cfg.enable-parts { subsection(it.body, numbered: numbered, label: lbl, from-init: true) }
+        else { subsubsection(it.body, numbered: numbered, label: lbl, from-init: true) }
       }
     }
   }
@@ -1977,6 +2015,7 @@
       // The label stays on this original element (from-init: true keeps the
       // heading function from re-emitting it and making it ambiguous).
       let lbl = if it.has("label") { it.label } else { none }
+      let numbered = if it.numbering == none { false } else { auto }
       context {
         let cfg = beautitled-config.get()
         if cfg.enable-parts {
@@ -1985,7 +2024,15 @@
             if v.len() < 5 { return v }
             (v.at(0), v.at(1), v.at(2), v.at(3), calc.max(0, v.at(4) - 1), ..v.slice(5))
           })
-          subsubsection(it.body, label: lbl, from-init: true)
+          subsubsection(it.body, numbered: numbered, label: lbl, from-init: true)
+        } else if it.numbering == _auto-numbering {
+          // Not a beautitled level here: drawn as Typst does without numbering.
+          counter(heading).update((..args) => {
+            let v = args.pos()
+            if v.len() < 5 { return v }
+            v.slice(0, 4)
+          })
+          block(it.body)
         } else { it }
       }
     }

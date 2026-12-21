@@ -4,7 +4,7 @@
 // PRINT-FRIENDLY: minimal ink usage
 // ============================================================================
 
-#import "../typography.typ": number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number, _sticky-title
+#import "../typography.typ": number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number, _sticky-title, _two-digits
 
 #let style-minimal = (
   part: (title, num, cfg, show-num) => {
@@ -29,7 +29,7 @@
     block(width: 100%, above: 0pt, below: 0pt, sticky: cfg.sticky-headings)[
       #align(center)[
         #if show-num [
-          #text(size: 10pt, fill: secondary, tracking: 0.2em)[#chapter-number(num, cfg, fallback: [#numbering("01", num)])]
+          #text(size: 10pt, fill: secondary, tracking: 0.2em)[#chapter-number(num, cfg, fallback: [#_two-digits(num)])]
           #v(0.5em)
         ]
         #text(size: cfg.chapter-size, weight: "light", fill: primary)[#title]

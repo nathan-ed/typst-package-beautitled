@@ -4,7 +4,7 @@
 // PRINT-FRIENDLY: outline numbers, no fills
 // ============================================================================
 
-#import "../typography.typ": number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number, _sticky-title
+#import "../typography.typ": number-gap, part-number, chapter-number, section-number, subsection-number, subsubsection-number, _sticky-title, _two-digits
 
 // Bare numbers as this style prints them (see _default-numbers in lib.typ).
 // The renderers below and beautitled-ref both use them.
@@ -40,7 +40,7 @@
 
     block(width: 100%, above: 0pt, below: 0pt, sticky: cfg.sticky-headings)[
       #if show-num [
-        #text(size: 72pt, weight: "bold", fill: secondary.lighten(60%))[#chapter-number(num, cfg, fallback: [#numbering("01", num)])]
+        #text(size: 72pt, weight: "bold", fill: secondary.lighten(60%))[#chapter-number(num, cfg, fallback: [#_two-digits(num)])]
         #v(-2.5em)
       ]
       #text(size: 10pt, fill: accent, weight: "bold", tracking: 0.15em)[#upper(cfg.chapter-prefix)]

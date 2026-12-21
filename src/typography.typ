@@ -69,6 +69,9 @@
   _number-with(cfg.at("part-numbering", default: auto), fallback, num)
 }
 
+// 01 to 09, then 10. The pattern "01" writes a fixed 0 in front: "010".
+#let _two-digits(num) = if num < 10 { "0" + str(num) } else { str(num) }
+
 #let chapter-number(num, cfg, fallback: auto) = {
   // The appendix numbering replaces the chapter numbering and the style's own
   if _in-appendix(cfg) { return numbering(cfg.at("appendix-numbering", default: "A"), num) }

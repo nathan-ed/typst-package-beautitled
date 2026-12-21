@@ -4,7 +4,7 @@
 // PRINT-FRIENDLY: type-led, with only two fine rules.
 // ============================================================================
 
-#import "../typography.typ": number-gap, heading-face, part-number, chapter-number, section-number, subsection-number, subsubsection-number, _sticky-title
+#import "../typography.typ": number-gap, heading-face, part-number, chapter-number, section-number, subsection-number, subsubsection-number, _sticky-title, _two-digits
 
 #let style-folio = (
   part: (title, num, cfg, show-num) => {
@@ -51,7 +51,7 @@
           ],
           if show-num {
             text(size: cfg.chapter-size + 14pt, weight: "light", fill: secondary.lighten(28%))[
-              #chapter-number(num, cfg, fallback: [#numbering("01", num)])
+              #chapter-number(num, cfg, fallback: [#_two-digits(num)])
             ]
           } else {
             text(size: cfg.chapter-size + 5pt, fill: accent)[·]

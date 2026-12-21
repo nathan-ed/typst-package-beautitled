@@ -1,9 +1,9 @@
 // beautitled - User Manual
 // ============================================================================
-#import "@preview/beautitled:0.5.1": *
+#import "@preview/beautitled:0.5.2": *
 
 #set page(margin: 2.5cm)
-#set text(font: "Linux Libertine", size: 11pt)
+#set text(font: "Libertinus Serif", size: 11pt)
 #set par(justify: true)
 
 #beautitled-setup(
@@ -18,7 +18,7 @@
   #v(0.5em)
   #text(size: 16pt, fill: gray)[User Manual]
   #v(0.3em)
-  #text(size: 11pt, fill: gray)[Version 0.5.1]
+  #text(size: 11pt, fill: gray)[Version 0.5.2]
   #v(0.5em)
   #text(size: 11pt)[Nathan Scheinmann]
 ]
@@ -53,13 +53,13 @@
 == Installation
 
 ```typst
-#import "@preview/beautitled:0.5.1": *
+#import "@preview/beautitled:0.5.2": *
 ```
 
 == Basic Usage
 
 ```typst
-#import "@preview/beautitled:0.5.1": *
+#import "@preview/beautitled:0.5.2": *
 
 #beautitled-setup(style: "anchor")
 #show: beautitled-init
@@ -177,7 +177,7 @@ All configuration is done through the `beautitled-setup` function. You can call 
 
   // Prefixes
   [`part-prefix`], [`"Partie"`], [Text before part number],
-  [`chapter-prefix`], [`"Chapter"`], [Text before chapter number],
+  [`chapter-prefix`], [`"Chapitre"`], [Text before chapter number],
   [`section-prefix`], [`"Section"`], [Text before section number],
   [`subsection-prefix`], [`"Sous-section"`], [Text before subsection number (used by `beautitled-ref`)],
   [`subsubsection-prefix`], [`"Paragraphe"`], [Text before subsubsection number (used by `beautitled-ref`)],
@@ -187,12 +187,12 @@ All configuration is done through the `beautitled-setup` function. You can call 
   // Spacing
   [`part-above`], [`2em`], [Space above parts],
   [`part-below`], [`1.2em`], [Space below parts],
-  [`chapter-above`], [`1.2em`], [Space above chapters],
-  [`chapter-below`], [`0.5em`], [Space below chapters],
-  [`section-above`], [`0.5em`], [Space above sections],
-  [`section-below`], [`0.4em`], [Space below sections],
-  [`subsection-above`], [`0.5em`], [Space above subsections],
-  [`subsection-below`], [`0.3em`], [Space below subsections],
+  [`chapter-above`], [`1.5em`], [Space above chapters],
+  [`chapter-below`], [`0.8em`], [Space below chapters],
+  [`section-above`], [`1em`], [Space above sections],
+  [`section-below`], [`0.5em`], [Space below sections],
+  [`subsection-above`], [`0.8em`], [Space above subsections],
+  [`subsection-below`], [`0.4em`], [Space below subsections],
   [`subsubsection-above`], [`auto`], [Space above paragraphs (`auto`: same as `subsection-above`)],
   [`subsubsection-below`], [`auto`], [Space below paragraphs (`auto`: same as `subsection-below`)],
   [`part-number-gap`], [`auto`], [Space between the part number and its title (`auto`: the style's own)],
@@ -402,7 +402,7 @@ Without a title, the TOC uses `toc-title` from `beautitled-setup`: by default
   stroke: 0.4pt + gray,
   fill: (col, row) => if row == 0 { luma(230) } else { none },
   [*Parameter*], [*Default*], [*Description*],
-  [`title`], [`"Table of Contents"`], [Title displayed above the TOC],
+  [`title`], [`auto`], [Title displayed above the TOC; `auto` = `toc-title` from the setup, `none` = no title],
   [`depth`], [`3`], [Maximum heading level to include (1=chapters, 2=+sections, 3=+subsections)],
   [`style`], [`none`], [Override style for TOC (none = use heading style)],
   [`title-align`], [`center`], [Title alignment: `center`, `left`, or `right`],
@@ -753,7 +753,7 @@ beautitled includes several presets for common configurations. Presets are calle
 == Complete Example
 
 ```typst
-#import "@preview/beautitled:0.5.1": *
+#import "@preview/beautitled:0.5.2": *
 
 // 1. Choose a style
 #beautitled-setup(style: "scholarly")
@@ -826,6 +826,23 @@ function calls (`#chapter[...]`, `#section[...]`, etc.).
 - When `enable-parts: true`, the internal heading levels are shifted by one, so `level: 1` still means "chapter" from the caller's perspective.
 - The returned title matches the outline title (includes numbering prefix).
 
+== Bare Header on Opening Pages
+
+Books usually leave the header out on the first page of a chapter.
+`beautitled-opening-page()` is true on a page where a chapter or a part starts.
+It needs a `context`, and works for headers and footers alike:
+
+```typst
+#set page(
+  header: context if not beautitled-opening-page() [
+    #beautitled-header() #h(1fr) #counter(page).display()
+  ],
+)
+```
+
+A chapter that starts in the middle of a page counts too: this is meant for
+documents with `chapter-pagebreak: true`.
+
 // ============================================================================
 = Unnumbered Headings
 
@@ -864,6 +881,20 @@ Native headings can be made unnumbered with `heading(numbering: none)`:
 
 Note: when using the show-rule approach the `numbered` parameter is controlled
 by the native heading's `numbering` field rather than a `numbered:` argument.
+Give `numbering: none` to the heading itself: `#set heading(numbering: none)` has
+no effect, since it is also Typst's default.
+
+== Bibliography
+
+With `enable-parts: true` and `beautitled-init`, the title of
+`#bibliography(...)` is an unnumbered chapter, in the document and in the table
+of contents. Without parts it is a chapter like the others, numbered. To leave
+the number out there, write the title yourself:
+
+```typst
+#chapter("Bibliography", numbered: false)
+#bibliography("refs.bib", title: none)
+```
 
 // ============================================================================
 = French Colon Spacing
@@ -877,13 +908,13 @@ The helper is exported from the package for cases where you want consistent
 colon spacing in your own content:
 
 ```typst
-#import "@preview/beautitled:0.5.1": colon-space
+#import "@preview/beautitled:0.5.2": colon-space
 
 Question#colon-space(): Why?
 ```
 
 When `lang: "fr"` is set via `#set text(lang: "fr")`, this renders as
-"Question : Why?" (with the required typographic thin-space before the colon).
+"Question : Why?" (with a non-breaking space before the colon).
 In all other languages it renders as "Question: Why?" (no extra space).
 
 // ============================================================================
@@ -916,6 +947,12 @@ beautitled keeps the native `counter(heading)` synchronized with its internal co
 
 // ============================================================================
 = Changelog
+
+== Version 0.5.2
+- New `beautitled-opening-page()`: whether a chapter or a part starts on the current page, to keep the header or footer bare there
+- Fixed: with `enable-parts: true`, the title of `#bibliography(...)` became a numbered part; it is now an unnumbered chapter
+- Fixed: `heading(numbering: none)` under `beautitled-init` was numbered; it now has no number and does not count
+- Fixed: "010", "011" from chapter 10 on in six styles, now 10, 11
 
 == Version 0.5.1
 - Sticky headings (contributed by Vadim Zyamalov): a title no longer ends a page away from its text; it moves to the next page with it, in every style, with markup and direct calls. Titles keep their spacing. `sticky-headings: false` turns it off

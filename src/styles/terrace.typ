@@ -4,7 +4,7 @@
 // through a tight two-column grid instead of floating elsewhere on the line.
 // ============================================================================
 
-#import "../typography.typ": number-gap, heading-face, part-number, chapter-number, section-number, subsection-number, subsubsection-number, _sticky-title
+#import "../typography.typ": number-gap, heading-face, part-number, chapter-number, section-number, subsection-number, subsubsection-number, _sticky-title, _two-digits
 
 #let style-terrace = (
   part: (title, num, cfg, show-num) => {
@@ -46,7 +46,7 @@
           align: (right + top, left + top),
           if show-num {
             text(size: cfg.chapter-size + 13pt, weight: "light", fill: accent)[
-              #chapter-number(num, cfg, fallback: [#numbering("01", num)])
+              #chapter-number(num, cfg, fallback: [#_two-digits(num)])
             ]
           } else {
             box(width: 0.3em, height: cfg.chapter-size + 9pt, fill: accent)

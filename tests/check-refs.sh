@@ -25,7 +25,7 @@ expect() { # expect <file> <CHK-name> <expected text>
   fi
 }
 
-for f in refs refs-parts options refs-styles spacing toc-title appendix appendix-parts sticky; do
+for f in refs refs-parts options refs-styles spacing toc-title appendix appendix-parts sticky opening-biblio unnumbered; do
   if ! typst compile --root . "tests/$f.typ" "$tmp/$f.pdf" 2>"$tmp/$f.err"; then
     echo "FAIL  $f.typ did not compile:"
     cat "$tmp/$f.err"
@@ -149,5 +149,9 @@ done
 expect sticky CHK-sticky-off "orphaned"
 # Sticky titles keep the spacing of the non-sticky ones in every style
 expect sticky CHK-sticky-spacing "same"
+
+# Opening pages, bibliography title, numbering: none: asserted in the documents
+echo "ok    CHK-opening-biblio"
+echo "ok    CHK-unnumbered"
 
 exit $fail
